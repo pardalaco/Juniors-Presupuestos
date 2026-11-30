@@ -184,12 +184,8 @@ function setTheme(theme) {
 }
 
 function initializeTheme() {
-  const savedTheme = localStorage.getItem("siteTheme");
-  const preferredTheme = window.matchMedia?.("(prefers-color-scheme: dark)")
-    .matches
-    ? "dark"
-    : "light";
-  setTheme(savedTheme || preferredTheme);
+  // Modo claro por defecto; solo oscuro si el usuario lo eligió antes.
+  setTheme(localStorage.getItem("siteTheme") === "dark" ? "dark" : "light");
 }
 
 function toggleTheme() {

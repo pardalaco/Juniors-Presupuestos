@@ -4,16 +4,14 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="Calcula cuánto paga cada niño en una excursión o un campamento." />
-    <meta name="theme-color" content="#ecf0f3" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#0e1326" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#ecf0f3" />
     <title>Presupuestos Juniors</title>
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
     <script>
       try {
-        var t = localStorage.getItem("siteTheme");
-        if (t === "dark" || (!t && matchMedia("(prefers-color-scheme: dark)").matches))
+        if (localStorage.getItem("siteTheme") === "dark")
           document.body.dataset.theme = "dark";
       } catch (e) {}
     </script>
@@ -98,13 +96,8 @@
       }
 
       function initializeTheme() {
-        const savedTheme = localStorage.getItem("siteTheme");
-        const preferredTheme = window.matchMedia?.(
-          "(prefers-color-scheme: dark)",
-        ).matches
-          ? "dark"
-          : "light";
-        setTheme(savedTheme || preferredTheme);
+        // Modo claro por defecto; solo oscuro si el usuario lo eligió antes.
+        setTheme(localStorage.getItem("siteTheme") === "dark" ? "dark" : "light");
       }
 
       function toggleTheme() {
