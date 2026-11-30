@@ -15,7 +15,9 @@ Static multi-page web app (Spanish UI) for calculating budgets of youth-group ac
 - `npm test` — run all tests once (Vitest); `npm run test:watch` to re-run on changes; `npx vitest run tests/pdf.test.js` for one file, `-t "<name>"` for one test.
 - A Husky `pre-push` hook ([.husky/pre-push](.husky/pre-push)) runs `npm test` and cancels the push if anything fails (`git push --no-verify` skips it). Hooks are installed by the `prepare` script on `npm install`.
 
-The pages import `jspdf` as a bare module specifier, so they must be served through Vite; opening the HTML files directly in a browser (as the README suggests) no longer works.
+The pages import `jspdf` as a bare module specifier, so they must be served through Vite; opening the HTML files directly in a browser does not work.
+
+Human-facing documentation (Spanish) lives in [docs/](docs/README.md): user guide, formulas with worked examples (`calculos.md`), architecture, development and tests. When a formula, a calculator, a command or the tests change, update the matching doc — `docs/calculos.md` examples must match the expected values in `tests/`.
 
 ## Tests
 
