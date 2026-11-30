@@ -7,7 +7,7 @@
     <title>Excursión · Presupuestos Juniors</title>
     <link rel="stylesheet" href="styles.css" />
   </head>
-  <body>
+  <body data-tour-page="excursiones">
     <script>
       try {
         if (localStorage.getItem("siteTheme") === "dark")
@@ -20,6 +20,14 @@
       <div class="container topbar-inner">
         <a class="brand" href="index.html">Presupuestos Juniors</a>
         <div class="topbar-actions">
+          <button id="tourButton" class="btn btn--icon-mobile" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M9.6 9.3a2.5 2.5 0 1 1 3.4 2.4c-.6.3-1 .8-1 1.5v.5" />
+              <circle cx="12" cy="17" r="0.6" fill="currentColor" />
+            </svg>
+            <span class="btn-label--collapsible">Ver guía</span>
+          </button>
           <button id="themeToggle" class="btn btn--icon-mobile" type="button">
             <svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
               <circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2" />
@@ -31,7 +39,7 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M12 4v11M7 10l5 5 5-5M5 20h14" />
             </svg>
-            <span>Descargar PDF</span>
+            <span><span class="btn-label--collapsible">Descargar </span>PDF</span>
           </button>
         </div>
       </div>
@@ -45,7 +53,9 @@
 
       <div class="calc-layout">
         <div class="calc-main">
-          <section class="sheet" aria-labelledby="t-general">
+          <section class="sheet" aria-labelledby="t-general"
+            data-tour="1" data-tour-title="Nombre y niños"
+            data-tour-text="Ponle nombre a la excursión e indica cuántos niños van.">
             <h2 class="sheet-title" id="t-general">Datos generales</h2>
             <div class="sheet-body fields">
               <div class="field field--wide">
@@ -59,12 +69,14 @@
               </div>
               <div class="field">
                 <label for="ninos">Número de niños</label>
-                <input type="number" id="ninos" value="40" min="1" />
+                <input type="number" id="ninos" placeholder="0" min="1" />
               </div>
             </div>
           </section>
 
-          <section class="sheet" aria-labelledby="t-personal">
+          <section class="sheet" aria-labelledby="t-personal"
+            data-tour="2" data-tour-title="El personal"
+            data-tour-text="Indica cuántos educadores, preeducadores y otros van y cuánto aporta cada uno. Lo que aportan se descuenta de lo que pagan los niños.">
             <h2 class="sheet-title" id="t-personal">Personal</h2>
             <p class="sheet-note">
               Cuántas personas van de cada grupo y cuánto aporta cada una. Lo que
@@ -79,25 +91,27 @@
 
               <div class="staff-row">
                 <span class="staff-role">Educadores</span>
-                <input type="number" id="educadores" value="12" min="0" aria-label="Número de educadores" />
-                <input type="number" id="pagoEducadores" value="0" min="0" aria-label="Aporta cada educador (€)" />
+                <input type="number" id="educadores" placeholder="0" min="0" aria-label="Número de educadores" />
+                <input type="number" id="pagoEducadores" placeholder="0" min="0" aria-label="Aporta cada educador (€)" />
               </div>
 
               <div class="staff-row">
                 <span class="staff-role">Preeducadores</span>
-                <input type="number" id="preeducadores" value="0" min="0" aria-label="Número de preeducadores" />
-                <input type="number" id="pagoPreeducadores" value="0" min="0" aria-label="Aporta cada preeducador (€)" />
+                <input type="number" id="preeducadores" placeholder="0" min="0" aria-label="Número de preeducadores" />
+                <input type="number" id="pagoPreeducadores" placeholder="0" min="0" aria-label="Aporta cada preeducador (€)" />
               </div>
 
               <div class="staff-row">
                 <span class="staff-role">Otros</span>
-                <input type="number" id="otros" value="0" min="0" aria-label="Número de otras personas" />
-                <input type="number" id="pagoOtros" value="0" min="0" aria-label="Aporta cada una de las otras personas (€)" />
+                <input type="number" id="otros" placeholder="0" min="0" aria-label="Número de otras personas" />
+                <input type="number" id="pagoOtros" placeholder="0" min="0" aria-label="Aporta cada una de las otras personas (€)" />
               </div>
             </div>
           </section>
 
-          <section class="sheet" aria-labelledby="t-gastos">
+          <section class="sheet" aria-labelledby="t-gastos"
+            data-tour="3" data-tour-title="Gastos y actividades"
+            data-tour-text="Añade cada gasto, incluido el transporte, y elige si se cobra como importe total, por persona o solo por niño.">
             <h2 class="sheet-title" id="t-gastos">Gastos y actividades</h2>
             <p class="sheet-note">
               Incluye aquí también el transporte. Cada gasto se puede cobrar como
@@ -144,7 +158,9 @@
           </section>
         </div>
 
-        <aside class="tally" id="cuenta" aria-labelledby="t-cuenta">
+        <aside class="tally" id="cuenta" aria-labelledby="t-cuenta"
+          data-tour="4" data-tour-place="left" data-tour-title="El resultado"
+          data-tour-text="Aquí ves el precio por niño y de dónde sale; se actualiza solo. Cuando lo tengas, pulsa «Descargar PDF». Para repetir esta guía, pulsa «Ver guía» (el botón con «?») arriba.">
           <h2 class="tally-label" id="t-cuenta">Precio por niño</h2>
           <div class="tally-price">
             <span class="marker" id="precioPorNino" data-live-price aria-live="polite">0€</span>
@@ -193,5 +209,6 @@
     <script type="module" src="./src/excursiones/generateExcursionesPDF.js"></script>
     <script type="module" src="./src/excursiones/calculaExcursiones.js"></script>
     <script type="module" src="./src/shared/ui.js"></script>
+    <script type="module" src="./src/shared/tutorial.js"></script>
   </body>
 </html>

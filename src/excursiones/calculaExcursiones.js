@@ -1,16 +1,5 @@
-// El resto del código JavaScript existente
-const activities = [
-  {
-    name: "Transporte",
-    price: 450,
-    mode: "total",
-  },
-  {
-    name: "Museo",
-    price: 5,
-    mode: "porPersona",
-  },
-];
+// Se empieza con una fila vacía para que se vea dónde añadir los gastos.
+const activities = [{ name: "", price: 0, mode: "total" }];
 
 // Exponer activities para el PDF
 window.activities = activities;
@@ -49,7 +38,7 @@ function renderActivities() {
     const row = document.createElement("tr");
     row.innerHTML = `
             <td><input type="text" value="${activity.name}" placeholder="Ej.: Autobús" aria-label="Nombre del gasto ${index + 1}" class="rol-input" onchange="updateActivity(${index}, 'name', this.value)" /></td>
-            <td><input type="number" min="0" step="0.5" value="${activity.price}" aria-label="Precio del gasto ${index + 1} (€)" class="rol-input" onchange="updateActivity(${index}, 'price', this.value)" /></td>
+            <td><input type="number" min="0" step="0.5" value="${activity.price || ""}" placeholder="0" aria-label="Precio del gasto ${index + 1} (€)" class="rol-input" onchange="updateActivity(${index}, 'price', this.value)" /></td>
             <td>
               <select aria-label="Cómo se cobra el gasto ${index + 1}" onchange="updateActivity(${index}, 'mode', this.value)">
                 <option value="total" ${activity.mode === "total" ? "selected" : ""}>Total</option>
@@ -85,7 +74,10 @@ function renderDesgloseNino({
     if (activity.mode === "total") {
       valor = totalPersonas > 0 ? activity.price / totalPersonas : 0;
       costePorPersona += valor;
-      calculo = `${activity.price}€ / ${totalPersonas} personas`;
+      calculo =
+        totalPersonas > 0
+          ? `${activity.price}€ / ${totalPersonas} personas`
+          : "Importe total entre todas las personas";
     } else if (activity.mode === "porPersona") {
       valor = activity.price;
       costePorPersona += valor;

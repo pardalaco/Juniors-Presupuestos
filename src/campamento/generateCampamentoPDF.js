@@ -1,6 +1,9 @@
 import { jsPDF } from "jspdf";
 
 export function generatePDF() {
+  // Los campos vacíos se leen como 0 para que el PDF no muestre "€" sin número.
+  const val = (id) => document.getElementById(id).value || "0";
+
   const doc = new jsPDF();
 
   // Colores originales
@@ -52,10 +55,10 @@ export function generatePDF() {
   doc.setFont("helvetica", "normal");
 
   const personas = [
-    ["Niños", document.getElementById("ninos").value],
-    ["Educadores", document.getElementById("educadores").value],
-    ["Preeducadores", document.getElementById("preeducadores").value],
-    ["Cocina y otros", document.getElementById("cocina").value],
+    ["Niños", val("ninos")],
+    ["Educadores", val("educadores")],
+    ["Preeducadores", val("preeducadores")],
+    ["Cocina y otros", val("cocina")],
   ];
 
   personas.forEach(([label, value]) => {
@@ -89,7 +92,7 @@ export function generatePDF() {
   doc.setFontSize(fontSizeCuerpo);
   doc.setFont("helvetica", "normal");
 
-  const dias = document.getElementById("dias").value;
+  const dias = val("dias");
   const noches = dias > 0 ? dias - 1 : 0;
 
   const strDiasNoches =
@@ -100,10 +103,10 @@ export function generatePDF() {
     ["Nº noches", noches.toString()],
     [
       "Coste " + strDiasNoches + "/niño",
-      document.getElementById("costeDia").value + "€",
+      val("costeDia") + "€",
     ],
-    ["Precio comida/día", document.getElementById("precioComida").value + "€"],
-    ["Margen por niño", document.getElementById("margen").value + "€"],
+    ["Precio comida/día", val("precioComida") + "€"],
+    ["Margen por niño", val("margen") + "€"],
   ];
 
   datosGen.forEach(([label, value]) => {
@@ -127,28 +130,28 @@ export function generatePDF() {
   const costesTotales = [
     [
       "Estancia Total",
-      document.getElementById("costeDia").value + "€",
+      val("costeDia") + "€",
       "x" + document.getElementById("totalPersonas").textContent,
       document.getElementById("estanciaTotal").textContent,
     ],
     [
       "Comida Total",
-      document.getElementById("precioComida").value + "€",
+      val("precioComida") + "€",
       "x" + document.getElementById("totalPersonas").textContent,
       document.getElementById("comidaTotal").textContent,
     ],
-    ["Autobús", "", "", document.getElementById("autobus").value + "€"],
+    ["Autobús", "", "", val("autobus") + "€"],
     [
       "Furgoneta",
       "",
       "",
-      parseFloat(document.getElementById("furgoneta").value) + "€",
+      parseFloat(val("furgoneta")) + "€",
     ],
     [
       "Gasolina",
       "",
       "",
-      parseFloat(document.getElementById("gasolina").value) + "€",
+      parseFloat(val("gasolina")) + "€",
     ],
     [
       "Material Total",
@@ -206,21 +209,21 @@ export function generatePDF() {
   const personalData = [
     [
       "Educadores",
-      `${document.getElementById("precioEducador").value}€/p`,
-      `x${document.getElementById("educadores").value}`,
-      `${document.getElementById("precioEducador").value * document.getElementById("educadores").value}€`,
+      `${val("precioEducador")}€/p`,
+      `x${val("educadores")}`,
+      `${val("precioEducador") * val("educadores")}€`,
     ],
     [
       "Preeducadores",
-      `${document.getElementById("precioPreeducador").value}€/p`,
-      `x${document.getElementById("preeducadores").value}`,
-      `${document.getElementById("precioPreeducador").value * document.getElementById("preeducadores").value}€`,
+      `${val("precioPreeducador")}€/p`,
+      `x${val("preeducadores")}`,
+      `${val("precioPreeducador") * val("preeducadores")}€`,
     ],
     [
       "Cocina/Otros",
-      `${document.getElementById("precioCocina").value}€/p`,
-      `x${document.getElementById("cocina").value}`,
-      `${document.getElementById("precioCocina").value * document.getElementById("cocina").value}€`,
+      `${val("precioCocina")}€/p`,
+      `x${val("cocina")}`,
+      `${val("precioCocina") * val("cocina")}€`,
     ],
   ];
 

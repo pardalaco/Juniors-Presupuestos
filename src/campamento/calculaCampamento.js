@@ -1,34 +1,29 @@
-// El resto del código JavaScript existente
+// Los campos empiezan vacíos: un campo vacío cuenta como 0.
+const entero = (id) => parseInt(document.getElementById(id).value) || 0;
+const decimal = (id) => parseFloat(document.getElementById(id).value) || 0;
+// Reparte un importe entre n; sin n (aún no hay niños o días) devuelve 0.
+const entre = (importe, n) => (n > 0 ? importe / n : 0);
+
 function calculate() {
-  const dias = parseInt(document.getElementById("dias").value);
-  const ninos = parseInt(document.getElementById("ninos").value);
-  const educadores = parseInt(document.getElementById("educadores").value);
-  const preeducadores = parseInt(
-    document.getElementById("preeducadores").value,
-  );
-  const cocina = parseInt(document.getElementById("cocina").value);
+  const dias = entero("dias");
+  const ninos = entero("ninos");
+  const educadores = entero("educadores");
+  const preeducadores = entero("preeducadores");
+  const cocina = entero("cocina");
 
-  const costeDia = parseFloat(document.getElementById("costeDia").value);
+  const costeDia = decimal("costeDia");
   const tipoCoste = document.getElementById("tipoCoste").value;
-  const precioComida = parseFloat(
-    document.getElementById("precioComida").value,
-  );
-  const margen = parseFloat(document.getElementById("margen").value) || 0;
+  const precioComida = decimal("precioComida");
+  const margen = decimal("margen");
 
-  const autobus = parseFloat(document.getElementById("autobus").value);
-  const material = parseFloat(document.getElementById("material").value);
-  const furgoneta = parseFloat(document.getElementById("furgoneta").value);
-  const gasolina = parseFloat(document.getElementById("gasolina").value);
+  const autobus = decimal("autobus");
+  const material = decimal("material");
+  const furgoneta = decimal("furgoneta");
+  const gasolina = decimal("gasolina");
 
-  const precioEducador = parseFloat(
-    document.getElementById("precioEducador").value,
-  );
-  const precioPreeducador = parseFloat(
-    document.getElementById("precioPreeducador").value,
-  );
-  const precioCocina = parseFloat(
-    document.getElementById("precioCocina").value,
-  );
+  const precioEducador = decimal("precioEducador");
+  const precioPreeducador = decimal("precioPreeducador");
+  const precioCocina = decimal("precioCocina");
 
   // Ajuste según tipo de coste (día o noche)
   // Si es por noche, se resta 1 día porque la última noche no tiene coste de estancia
@@ -41,11 +36,11 @@ function calculate() {
 
   const estanciaComidaTotalNiño = costeDia * diasEstancia + precioComida * dias;
 
-  const costoPersonaDia = estanciaComidaTotalNiño / dias;
+  const costoPersonaDia = entre(estanciaComidaTotalNiño, dias);
 
-  const costAutobus = autobus / ninos;
-  const costMaterial = material / ninos;
-  const costFurgoneta = (furgoneta + gasolina) / ninos;
+  const costAutobus = entre(autobus, ninos);
+  const costMaterial = entre(material, ninos);
+  const costFurgoneta = entre(furgoneta + gasolina, ninos);
 
   // El coste real de cada personal es el mismo que el de un niño (estancia + comida)
   const costeRealPersonal = costoPersonaDia * dias;
@@ -57,8 +52,10 @@ function calculate() {
     (costeRealPersonal - precioPreeducador) * preeducadores;
   const subvencionCocina = (costeRealPersonal - precioCocina) * cocina;
 
-  const costoPersonalAsumidoNinos =
-    (subvencionEducadores + subvencionPreeducadores + subvencionCocina) / ninos;
+  const costoPersonalAsumidoNinos = entre(
+    subvencionEducadores + subvencionPreeducadores + subvencionCocina,
+    ninos,
+  );
 
   const precioTotal =
     Math.round(
