@@ -1,4 +1,12 @@
 import { calcularExcursion, leerDatosExcursion } from "./modeloExcursion.js";
+import { registrarGuardado } from "../shared/guardados.js";
+
+// Para insertar texto del usuario dentro de un atributo HTML.
+const escaparAtributo = (texto) =>
+  String(texto)
+    .replace(/&/g, "&amp;")
+    .replace(/"/g, "&quot;")
+    .replace(/</g, "&lt;");
 
 // Se empieza con una fila vacía para que se vea dónde añadir los gastos.
 const activities = [{ name: "", price: 0, mode: "total" }];
@@ -39,7 +47,7 @@ function renderActivities() {
   activities.forEach((activity, index) => {
     const row = document.createElement("tr");
     row.innerHTML = `
-            <td><input type="text" value="${activity.name}" placeholder="Ej.: Autobús" aria-label="Nombre del gasto ${index + 1}" class="rol-input" onchange="updateActivity(${index}, 'name', this.value)" /></td>
+            <td><input type="text" value="${escaparAtributo(activity.name)}" placeholder="Ej.: Autobús" aria-label="Nombre del gasto ${index + 1}" class="rol-input" onchange="updateActivity(${index}, 'name', this.value)" /></td>
             <td><input type="number" min="0" step="0.5" value="${activity.price || ""}" placeholder="0" aria-label="Precio del gasto ${index + 1} (€)" class="rol-input" onchange="updateActivity(${index}, 'price', this.value)" /></td>
             <td>
               <select aria-label="Cómo se cobra el gasto ${index + 1}" onchange="updateActivity(${index}, 'mode', this.value)">
@@ -211,3 +219,45 @@ document
 window.updateActivity = updateActivity;
 window.removeActivity = removeActivity;
 window.renderActivities = renderActivities;
+
+// Guardar / abrir presupuestos en este navegador.
+// Las claves de los datos coinciden con los id del formulario, salvo
+// "nombre" y "actividades" (la lista de gastos).
+const MODOS = ["total", "porPersona", "porNino"];
+
+registrarGuardado({
+  tipo: "excursion",
+  nombrePorDefecto: "Excursión",
+  leer: () => leerDatosExcursion(activities),
+  escribir(datos) {
+    for (const [clave, valor] of Object.entries(datos)) {
+      if (clave === "actividades") continue;
+      const campo = document.getElementById(
+        clave === "nombre" ? "nombreExcursion" : clave,
+      );
+      if (!campo) continue;
+      // Un 0 se deja vacío, como un formulario nuevo (placeholder "0").
+      campo.value =
+        typeof valor === "number" ? (valor ? String(valor) : "") : String(valor ?? "");
+    }
+
+    const guardadas = Array.isArray(datos.actividades) ? datos.actividades : [];
+    activities.splice(
+      0,
+      activities.length,
+      ...guardadas.map((a) => ({
+        name: String(a?.name ?? ""),
+        price: Number(a?.price) || 0,
+        mode: MODOS.includes(a?.mode) ? a.mode : "total",
+      })),
+    );
+    if (!activities.length) activities.push({ name: "", price: 0, mode: "total" });
+
+    renderActivities();
+    calculate();
+  },
+  resumen() {
+    const r = calcularExcursion(leerDatosExcursion(activities));
+    return { precioPorNino: r.precioPorNino, total: r.gastosTotal };
+  },
+});

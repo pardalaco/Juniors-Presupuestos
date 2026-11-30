@@ -752,6 +752,162 @@ select {
   font-variant-numeric: tabular-nums;
 }
 
+/* Guardar presupuesto (src/shared/guardados.js) */
+.save-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.5rem;
+  margin-top: 1.25rem;
+}
+
+.btn--block {
+  width: 100%;
+}
+
+.btn--link {
+  align-self: center;
+  min-height: 40px;
+  border-color: transparent;
+  background: transparent;
+  color: var(--pen);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.btn--link:hover {
+  border-color: transparent;
+  background: transparent;
+  color: var(--pen-strong);
+}
+
+.save-status {
+  font-size: 0.875rem;
+  color: var(--ink-soft);
+}
+.save-status:empty {
+  display: none;
+}
+
+/* Lista de presupuestos guardados */
+.saved {
+  margin-bottom: 16px;
+  background: var(--sheet);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sheet);
+}
+
+.saved > summary {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-height: 52px;
+  padding: 0.75rem 1.25rem;
+  font-weight: 700;
+  cursor: pointer;
+  list-style: none;
+}
+.saved > summary::-webkit-details-marker {
+  display: none;
+}
+/* Flecha que gira al abrir */
+.saved > summary::after {
+  content: "";
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-left: auto;
+  border-right: 2px solid var(--ink-soft);
+  border-bottom: 2px solid var(--ink-soft);
+  transform: rotate(45deg);
+  transition: transform 0.15s ease;
+}
+.saved[open] > summary::after {
+  transform: rotate(225deg);
+}
+@media (prefers-reduced-motion: reduce) {
+  .saved > summary::after {
+    transition: none;
+  }
+}
+
+.saved-count {
+  min-width: 1.75rem;
+  padding: 0.0625rem 0.5rem;
+  border-radius: 999px;
+  background: var(--pen);
+  color: var(--on-pen);
+  font-size: 0.8125rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.saved-note {
+  padding: 0 1.25rem 0.75rem;
+  font-size: 0.875rem;
+  color: var(--ink-faint);
+}
+
+.saved-list {
+  list-style: none;
+  border-top: 1px solid var(--line);
+}
+
+.saved-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+  padding: 0.75rem 1.25rem;
+  border-bottom: 1px solid var(--line);
+}
+.saved-item:last-child {
+  border-bottom: none;
+}
+.saved-item.is-open {
+  background: var(--sheet-alt);
+  box-shadow: inset 3px 0 0 var(--pen);
+}
+
+.saved-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.saved-name {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.saved-meta {
+  font-size: 0.875rem;
+  color: var(--ink-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+.saved-actions {
+  display: flex;
+  gap: 0.5rem;
+  flex: none;
+}
+
+.btn--danger {
+  color: var(--red-pen);
+  border-color: transparent;
+  background: transparent;
+}
+.btn--danger:hover {
+  border-color: transparent;
+  background: color-mix(in srgb, var(--red-pen) 10%, transparent);
+}
+
+@media (max-width: 560px) {
+  .saved-item {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .saved-actions .btn {
+    flex: 1;
+  }
+}
+
 /* Barra de precio fija en móvil */
 .price-bar {
   display: none;

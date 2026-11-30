@@ -3,6 +3,7 @@ import {
   leerDatosCampamento,
   redondear,
 } from "./modeloCampamento.js";
+import { registrarGuardado } from "../shared/guardados.js";
 
 const euros = (n) => redondear(n) + "€";
 const setText = (id, texto) => {
@@ -118,3 +119,29 @@ if (themeToggle) {
 
 initializeTheme();
 calculate();
+
+// Guardar / abrir presupuestos en este navegador.
+// Las claves de los datos coinciden con los id del formulario, salvo "nombre".
+registrarGuardado({
+  tipo: "campamento",
+  nombrePorDefecto: "Campamento",
+  leer: leerDatosCampamento,
+  escribir(datos) {
+    for (const [clave, valor] of Object.entries(datos)) {
+      const campo = document.getElementById(
+        clave === "nombre" ? "nombreCampamento" : clave,
+      );
+      if (!campo) continue;
+      // Un 0 se deja vacío, como un formulario nuevo (placeholder "0").
+      campo.value =
+        typeof valor === "number" ? (valor ? String(valor) : "") : String(valor ?? "");
+    }
+    const tipoCoste = document.getElementById("tipoCoste");
+    if (!tipoCoste.value) tipoCoste.value = "dia";
+    calculate();
+  },
+  resumen() {
+    const r = calcularCampamento(leerDatosCampamento());
+    return { precioPorNino: r.precioPorNino, total: r.presupuestoTotal };
+  },
+});

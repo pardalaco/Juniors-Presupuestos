@@ -51,6 +51,18 @@
         <p>Ajusta los datos y el precio por niño se recalcula al momento.</p>
       </div>
 
+      <details class="saved" id="guardados" hidden>
+        <summary>
+          <span>Presupuestos guardados</span>
+          <span class="saved-count">0</span>
+        </summary>
+        <p class="saved-note">
+          Se guardan solo en este navegador y dispositivo. Si borras los datos
+          del navegador, se pierden.
+        </p>
+        <ul class="saved-list"></ul>
+      </details>
+
       <div class="calc-layout">
         <div class="calc-main">
           <section class="sheet" aria-labelledby="t-general"
@@ -287,7 +299,7 @@
 
         <aside class="tally" id="cuenta" aria-labelledby="t-cuenta"
           data-tour="4" data-tour-title="El resultado"
-          data-tour-text="Aquí ves el precio por niño y de dónde sale; se actualiza solo. Cuando lo tengas, pulsa «Descargar PDF». Para repetir esta guía, pulsa «Ver guía» (el botón con «?») arriba.">
+          data-tour-text="Aquí ves el precio por niño y de dónde sale; se actualiza solo. Cuando lo tengas, guárdalo para recuperarlo otro día o pulsa «Descargar PDF». Para repetir esta guía, pulsa «Ver guía» (el botón con «?») arriba.">
           <h2 class="tally-label" id="t-cuenta">Precio por niño</h2>
           <div class="tally-price">
             <span class="marker" id="precioTotal" data-live-price aria-live="polite">0€</span>
@@ -317,6 +329,15 @@
           <div class="grand-total">
             <div class="grand-total-label">Presupuesto total del campamento</div>
             <div class="grand-total-value" id="presupuestoTotal">0€</div>
+          </div>
+          <div class="save-actions">
+            <button type="button" class="btn btn--primary btn--block" id="guardarPresupuesto">
+              Guardar presupuesto
+            </button>
+            <button type="button" class="btn btn--link" id="guardarComoNuevo" hidden>
+              Guardar como uno nuevo
+            </button>
+            <p class="save-status" id="estadoGuardado" role="status" aria-live="polite"></p>
           </div>
         </aside>
       </div>
