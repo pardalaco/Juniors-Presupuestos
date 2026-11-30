@@ -3,221 +3,186 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Calculadora de Excursiones</title>
+    <meta name="theme-color" content="#ecf0f3" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0e1326" media="(prefers-color-scheme: dark)" />
+    <title>Excursión · Presupuestos Juniors</title>
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
-    <div class="container">
-      <div class="page-header">
-        <div class="page-title">
-          <h2>Calculadora de Excursiones</h2>
-          <p>
-            Ajusta niños, gastos, actividades y pagos del personal para ver el
-            precio final.
-          </p>
-        </div>
-        <div class="header-actions">
-          <a href="index.html" class="icon-button">
-            <span class="icon">🏠</span>
-            <span>Inicio</span>
-          </a>
-          <button
-            id="themeToggle"
-            class="icon-button theme-toggle"
-            type="button"
-          >
-            <span class="icon">🌓</span>
-            <span>Modo oscuro</span>
+    <script>
+      try {
+        var t = localStorage.getItem("siteTheme");
+        if (t === "dark" || (!t && matchMedia("(prefers-color-scheme: dark)").matches))
+          document.body.dataset.theme = "dark";
+      } catch (e) {}
+    </script>
+    <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+    <header class="topbar">
+      <div class="container topbar-inner">
+        <a class="brand" href="index.html">Presupuestos Juniors</a>
+        <div class="topbar-actions">
+          <button id="themeToggle" class="btn btn--icon-mobile" type="button">
+            <svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+              <circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2" />
+              <path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor" />
+            </svg>
+            <span class="btn-label--collapsible">Modo oscuro</span>
           </button>
-          <button
-            id="generatePDF"
-            class="icon-button pdf-button"
-            type="button"
-            style="
-              background-color: #0066cc;
-              color: white;
-              transition: background-color 0.3s;
-            "
-            onmouseover="this.style.backgroundColor = '#004499'"
-            onmouseout="this.style.backgroundColor = '#0066CC'"
-          >
-            <span class="icon">📄</span>
-            <span>Generar PDF</span>
+          <button id="generatePDF" class="btn btn--primary" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 4v11M7 10l5 5 5-5M5 20h14" />
+            </svg>
+            <span>Descargar PDF</span>
           </button>
         </div>
       </div>
+    </header>
 
-      <div class="section">
-        <div class="section-title">Configuración General</div>
-
-        <div class="input-group" style="margin-bottom: 1.5rem">
-          <label>Nombre de la Excursión</label>
-          <input
-            type="text"
-            id="nombreExcursion"
-            placeholder="Ej: Excursión al Museo"
-          />
-        </div>
-
-        <div class="section-title">Participantes y pagos del personal</div>
-        <div class="participant-pay-grid">
-          <div class="participant-cell">
-            <label>Número de niños</label>
-            <input
-              type="number"
-              id="ninos"
-              value="40"
-              min="1"
-              class="rol-input"
-            />
-          </div>
-          <div class="payment-cell"></div>
-
-          <div class="participant-cell">
-            <label>Educadores</label>
-            <input
-              type="number"
-              id="educadores"
-              value="12"
-              min="0"
-              class="rol-input"
-            />
-          </div>
-          <div class="payment-cell">
-            <label>Pago/educador</label>
-            <input
-              type="number"
-              id="pagoEducadores"
-              value="0"
-              min="0"
-              class="rol-input"
-            />
-          </div>
-
-          <div class="participant-cell">
-            <label>Preeducadores</label>
-            <input
-              type="number"
-              id="preeducadores"
-              value="0"
-              min="0"
-              class="rol-input"
-            />
-          </div>
-          <div class="payment-cell">
-            <label>Pago/preeducador</label>
-            <input
-              type="number"
-              id="pagoPreeducadores"
-              value="0"
-              min="0"
-              class="rol-input"
-            />
-          </div>
-
-          <div class="participant-cell">
-            <label>Otros</label>
-            <input
-              type="number"
-              id="otros"
-              value="0"
-              min="0"
-              class="rol-input"
-            />
-          </div>
-          <div class="payment-cell">
-            <label>Pago/otros</label>
-            <input
-              type="number"
-              id="pagoOtros"
-              value="0"
-              min="0"
-              class="rol-input"
-            />
-          </div>
-        </div>
+    <main id="contenido" class="container">
+      <div class="page-intro">
+        <h1>Excursión</h1>
+        <p>Ajusta los datos y el precio por niño se recalcula al momento.</p>
       </div>
 
-      <div class="section">
-        <div class="section-title">Gastos y actividades</div>
-        <p
-          style="
-            font-size: 13px;
-            color: var(--color-text-secondary);
-            margin-bottom: 1rem;
-          "
-        >
-          Añade transporte como gasto junto a otras actividades y servicios.
-        </p>
-        <table class="activity-list">
-          <thead>
-            <tr>
-              <th>Nombre</th>
-              <th>Precio</th>
-              <th>Modo</th>
-              <th>Acción</th>
-            </tr>
-          </thead>
-          <tbody id="activityBody"></tbody>
-        </table>
-        <div class="activity-actions">
-          <button class="button-secondary" type="button" id="addActivityButton">
-            Añadir gasto/actividad
-          </button>
-        </div>
-      </div>
+      <div class="calc-layout">
+        <div class="calc-main">
+          <section class="sheet" aria-labelledby="t-general">
+            <h2 class="sheet-title" id="t-general">Datos generales</h2>
+            <div class="sheet-body fields">
+              <div class="field field--wide">
+                <label for="nombreExcursion">Nombre de la excursión</label>
+                <input
+                  type="text"
+                  id="nombreExcursion"
+                  placeholder="Ej.: Excursión al museo"
+                  autocomplete="off"
+                />
+              </div>
+              <div class="field">
+                <label for="ninos">Número de niños</label>
+                <input type="number" id="ninos" value="40" min="1" />
+              </div>
+            </div>
+          </section>
 
-      <div class="section">
-        <div class="section-title">Resultados</div>
-        <div class="results-grid">
-          <div class="result-card">
-            <div class="result-label">Coste servicios</div>
-            <div class="result-value" id="gastosTotal">0€</div>
-          </div>
-          <div class="result-card">
-            <div class="result-label">Aporte personal</div>
-            <div class="result-value" id="aportePersonal">0€</div>
-          </div>
-          <div class="result-card">
-            <div class="result-label">Total grupo</div>
-            <div class="result-value" id="totalGrupo">0€</div>
-          </div>
-          <div class="result-card">
-            <div class="result-label">Precio por niño</div>
-            <div class="result-value highlight" id="precioPorNino">0€</div>
-          </div>
-          <div class="result-card">
-            <div class="result-label">Total personas</div>
-            <div class="result-value" id="totalPersonas">0</div>
-          </div>
+          <section class="sheet" aria-labelledby="t-personal">
+            <h2 class="sheet-title" id="t-personal">Personal</h2>
+            <p class="sheet-note">
+              Cuántas personas van de cada grupo y cuánto aporta cada una. Lo que
+              aportan se descuenta de lo que pagan los niños.
+            </p>
+            <div class="sheet-body staff">
+              <div class="staff-head" aria-hidden="true">
+                <span></span>
+                <span>Personas</span>
+                <span>Aporta cada uno (€)</span>
+              </div>
+
+              <div class="staff-row">
+                <span class="staff-role">Educadores</span>
+                <input type="number" id="educadores" value="12" min="0" aria-label="Número de educadores" />
+                <input type="number" id="pagoEducadores" value="0" min="0" aria-label="Aporta cada educador (€)" />
+              </div>
+
+              <div class="staff-row">
+                <span class="staff-role">Preeducadores</span>
+                <input type="number" id="preeducadores" value="0" min="0" aria-label="Número de preeducadores" />
+                <input type="number" id="pagoPreeducadores" value="0" min="0" aria-label="Aporta cada preeducador (€)" />
+              </div>
+
+              <div class="staff-row">
+                <span class="staff-role">Otros</span>
+                <input type="number" id="otros" value="0" min="0" aria-label="Número de otras personas" />
+                <input type="number" id="pagoOtros" value="0" min="0" aria-label="Aporta cada una de las otras personas (€)" />
+              </div>
+            </div>
+          </section>
+
+          <section class="sheet" aria-labelledby="t-gastos">
+            <h2 class="sheet-title" id="t-gastos">Gastos y actividades</h2>
+            <p class="sheet-note">
+              Incluye aquí también el transporte. Cada gasto se puede cobrar como
+              importe total, por persona o solo por niño.
+            </p>
+            <div class="sheet-body">
+              <table class="activity-list">
+                <thead>
+                  <tr>
+                    <th scope="col">Nombre</th>
+                    <th scope="col" class="col-price">Precio (€)</th>
+                    <th scope="col" class="col-mode">Cómo se cobra</th>
+                    <th scope="col" class="col-action"><span class="visually-hidden">Acciones</span></th>
+                  </tr>
+                </thead>
+                <tbody id="activityBody"></tbody>
+              </table>
+              <div class="activity-actions">
+                <button class="btn btn--add" type="button" id="addActivityButton">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                    <path d="M12 5v14M5 12h14" />
+                  </svg>
+                  Añadir gasto o actividad
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <section class="sheet" aria-labelledby="t-desglose">
+            <h2 class="sheet-title" id="t-desglose">Desglose del presupuesto</h2>
+            <p class="sheet-note">Lo que cuesta la excursión entera, por conceptos.</p>
+            <div class="sheet-body table-scroll">
+              <table class="summary-table summary-table--with-total">
+                <thead>
+                  <tr>
+                    <th scope="col">Concepto</th>
+                    <th scope="col">Cálculo</th>
+                    <th scope="col">Total</th>
+                  </tr>
+                </thead>
+                <tbody id="summaryBody"></tbody>
+              </table>
+            </div>
+          </section>
         </div>
-        <table class="summary-table">
-          <thead>
-            <tr>
-              <th>Gastos totales</th>
-              <th style="text-align: right">Detalles</th>
-              <th style="text-align: right">Total (€)</th>
-            </tr>
-          </thead>
-          <tbody id="summaryBody"></tbody>
-        </table>
+
+        <aside class="tally" id="cuenta" aria-labelledby="t-cuenta">
+          <h2 class="tally-label" id="t-cuenta">Precio por niño</h2>
+          <div class="tally-price">
+            <span class="marker" id="precioPorNino" data-live-price aria-live="polite">0€</span>
+          </div>
+          <p class="tally-hint">Gastos menos lo que aporta el personal, dividido entre los niños.</p>
+
+          <div class="tally-group">
+            <h3 class="tally-group-title">De dónde sale</h3>
+            <dl class="ledger">
+              <div><dt>Gastos y actividades</dt><dd id="gastosTotal">0€</dd></div>
+              <div><dt>Aporte del personal</dt><dd id="aportePersonal">0€</dd></div>
+              <div><dt>Personas en total</dt><dd id="totalPersonas">0</dd></div>
+            </dl>
+            <!-- Igual a "Gastos y actividades"; lo lee el PDF. -->
+            <span id="totalGrupo" hidden>0€</span>
+          </div>
+        </aside>
       </div>
+    </main>
+
+    <div class="price-bar">
+      <div>
+        <span class="price-bar-label">Precio por niño</span>
+        <span class="price-bar-value" data-mirror="precioPorNino">0€</span>
+      </div>
+      <a href="#cuenta">Ver desglose</a>
     </div>
 
-    <script
-      type="module"
-      src="./src/excursiones/generateExcursionesPDF.js"
-    ></script>
+    <footer class="site-footer">
+      <div class="container">
+        © 2026 Daniel Rovira Martínez. Distribuido bajo la licencia Apache 2.0.
+      </div>
+    </footer>
 
-    <script
-      type="module"
-      src="./src/excursiones/calculaExcursiones.js"
-    ></script>
+    <script type="module" src="./src/excursiones/generateExcursionesPDF.js"></script>
+    <script type="module" src="./src/excursiones/calculaExcursiones.js"></script>
+    <script type="module" src="./src/shared/ui.js"></script>
   </body>
-  <footer>
-    <p>
-      © 2026 Daniel Rovira Martínez. Distribuido bajo la licencia Apache License
-      2.0.
-    </p>
-  </footer>
 </html>

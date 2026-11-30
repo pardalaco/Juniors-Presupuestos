@@ -34,10 +34,10 @@ function calculate() {
   // Si es por noche, se resta 1 día porque la última noche no tiene coste de estancia
   const diasEstancia = tipoCoste === "noche" ? Math.max(0, dias - 1) : dias;
 
-  const strDiasNoches = tipoCoste === "noche" ? "noche" : "dias";
+  const strDiasNoches = tipoCoste === "noche" ? "noches" : "días";
 
-  document.getElementById("labelCosteDia").innerHTML =
-    `Coste ${strDiasNoches}/persona (€)`;
+  document.getElementById("labelCosteDia").textContent =
+    `Coste ${tipoCoste === "noche" ? "noche" : "día"}/persona (€)`;
 
   const estanciaComidaTotalNiño = costeDia * diasEstancia + precioComida * dias;
 

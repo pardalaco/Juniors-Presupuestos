@@ -3,349 +3,327 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Calculadora de Presupuesto Campamento</title>
+    <meta name="theme-color" content="#ecf0f3" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0e1326" media="(prefers-color-scheme: dark)" />
+    <title>Campamento · Presupuestos Juniors</title>
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
-    <div class="container">
-      <div class="page-header">
-        <div class="page-title">
-          <h2>Calculadora de Presupuesto Campamento</h2>
-          <p>Ajusta los parámetros para ver el cálculo en tiempo real.</p>
-        </div>
-        <div class="header-actions">
-          <a href="index.html" class="icon-button">
-            <span class="icon">🏠</span>
-            <span>Inicio</span>
-          </a>
-          <button
-            id="themeToggle"
-            class="icon-button theme-toggle"
-            type="button"
-          >
-            <span class="icon">🌓</span>
-            <span>Modo oscuro</span>
+    <script>
+      try {
+        var t = localStorage.getItem("siteTheme");
+        if (t === "dark" || (!t && matchMedia("(prefers-color-scheme: dark)").matches))
+          document.body.dataset.theme = "dark";
+      } catch (e) {}
+    </script>
+    <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+    <header class="topbar">
+      <div class="container topbar-inner">
+        <a class="brand" href="index.html">Presupuestos Juniors</a>
+        <div class="topbar-actions">
+          <button id="themeToggle" class="btn btn--icon-mobile" type="button">
+            <svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+              <circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2" />
+              <path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor" />
+            </svg>
+            <span class="btn-label--collapsible">Modo oscuro</span>
           </button>
-          <button
-            id="generatePDF"
-            class="icon-button pdf-button"
-            type="button"
-            style="
-              background-color: #0066cc;
-              color: white;
-              transition: background-color 0.3s;
-            "
-            onmouseover="this.style.backgroundColor = '#004499'"
-            onmouseout="this.style.backgroundColor = '#0066CC'"
-          >
-            <span class="icon">📄</span>
-            <span>Generar PDF</span>
+          <button id="generatePDF" class="btn btn--primary" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 4v11M7 10l5 5 5-5M5 20h14" />
+            </svg>
+            <span>Descargar PDF</span>
           </button>
         </div>
       </div>
+    </header>
 
-      <div class="section">
-        <div class="section-title">Configuración General</div>
+    <main id="contenido" class="container">
+      <div class="page-intro">
+        <h1>Campamento</h1>
+        <p>Ajusta los datos y el precio por niño se recalcula al momento.</p>
+      </div>
 
-        <div class="input-group" style="margin-bottom: 1.5rem">
-          <label>Nombre del Campamento</label>
-          <input
-            type="text"
-            id="nombreCampamento"
-            placeholder="Ej: Campamento Verano 2024"
-          />
-        </div>
-
-        <div class="input-grid">
-          <div class="input-group">
-            <label>Número de días</label>
-            <input
-              type="number"
-              id="dias"
-              value="9"
-              min="1"
-              max="30"
-              onchange="calculate()"
-            />
-          </div>
-          <div class="input-group">
-            <label>Número de niños</label>
-            <input
-              type="number"
-              id="ninos"
-              value="35"
-              min="10"
-              max="150"
-              onchange="calculate()"
-            />
-          </div>
-          <div class="input-group">
-            <label id="labelCosteDia">Coste día/noche/persona (€)</label>
-            <div class="coste-row">
-              <select id="tipoCoste" onchange="calculate()">
-                <option value="dia" selected>Día</option>
-                <option value="noche">Noche</option>
-              </select>
-              <input
-                type="number"
-                id="costeDia"
-                value="11"
-                min="0"
-                step="0.5"
-                onchange="calculate()"
-              />
+      <div class="calc-layout">
+        <div class="calc-main">
+          <section class="sheet" aria-labelledby="t-general">
+            <h2 class="sheet-title" id="t-general">Datos generales</h2>
+            <div class="sheet-body fields">
+              <div class="field field--wide">
+                <label for="nombreCampamento">Nombre del campamento</label>
+                <input
+                  type="text"
+                  id="nombreCampamento"
+                  placeholder="Ej.: Campamento de verano 2026"
+                  autocomplete="off"
+                />
+              </div>
+              <div class="field">
+                <label for="dias">Número de días</label>
+                <input
+                  type="number"
+                  id="dias"
+                  value="9"
+                  min="1"
+                  max="30"
+                  onchange="calculate()"
+                />
+              </div>
+              <div class="field">
+                <label for="ninos">Número de niños</label>
+                <input
+                  type="number"
+                  id="ninos"
+                  value="35"
+                  min="10"
+                  max="150"
+                  onchange="calculate()"
+                />
+              </div>
+              <div class="field">
+                <label for="costeDia" id="labelCosteDia">Coste día/persona (€)</label>
+                <div class="input-with-select">
+                  <select id="tipoCoste" aria-label="Cobrar la estancia por" onchange="calculate()">
+                    <option value="dia" selected>Día</option>
+                    <option value="noche">Noche</option>
+                  </select>
+                  <input
+                    type="number"
+                    id="costeDia"
+                    value="11"
+                    min="0"
+                    step="0.5"
+                    onchange="calculate()"
+                  />
+                </div>
+              </div>
+              <div class="field">
+                <label for="precioComida">Comida por persona y día (€)</label>
+                <input
+                  type="number"
+                  id="precioComida"
+                  value="8"
+                  min="0"
+                  step="0.5"
+                  onchange="calculate()"
+                />
+              </div>
+              <div class="field">
+                <label for="margen">Margen por niño (€)</label>
+                <input
+                  type="number"
+                  id="margen"
+                  value="20"
+                  min="0"
+                  step="1"
+                  onchange="calculate()"
+                />
+              </div>
             </div>
-          </div>
-          <div class="input-group">
-            <label>Precio comida/persona (€)</label>
-            <input
-              type="number"
-              id="precioComida"
-              value="8"
-              min="0"
-              step="0.5"
-              onchange="calculate()"
-            />
-          </div>
-          <div class="input-group">
-            <label>Margen por niño (€)</label>
-            <input
-              type="number"
-              id="margen"
-              value="20"
-              min="0"
-              step="1"
-              onchange="calculate()"
-            />
-          </div>
+          </section>
+
+          <section class="sheet" aria-labelledby="t-personal">
+            <h2 class="sheet-title" id="t-personal">Personal</h2>
+            <p class="sheet-note">
+              Cuántas personas van de cada grupo y cuánto paga cada una por todo
+              el campamento. Lo que no cubren lo reparten los niños.
+            </p>
+            <div class="sheet-body staff">
+              <div class="staff-head" aria-hidden="true">
+                <span></span>
+                <span>Personas</span>
+                <span>Paga cada uno (€)</span>
+              </div>
+
+              <div class="staff-row">
+                <span class="staff-role">Educadores</span>
+                <input
+                  type="number"
+                  id="educadores"
+                  value="13"
+                  min="0"
+                  max="50"
+                  aria-label="Número de educadores"
+                  onchange="calculate()"
+                />
+                <input
+                  type="number"
+                  id="precioEducador"
+                  value="100"
+                  min="0"
+                  step="0.5"
+                  aria-label="Paga cada educador (€)"
+                  onchange="calculate()"
+                />
+              </div>
+
+              <div class="staff-row">
+                <span class="staff-role">Preeducadores</span>
+                <input
+                  type="number"
+                  id="preeducadores"
+                  value="7"
+                  min="0"
+                  max="50"
+                  aria-label="Número de preeducadores"
+                  onchange="calculate()"
+                />
+                <input
+                  type="number"
+                  id="precioPreeducador"
+                  value="150"
+                  min="0"
+                  step="0.5"
+                  aria-label="Paga cada preeducador (€)"
+                  onchange="calculate()"
+                />
+              </div>
+
+              <div class="staff-row">
+                <span class="staff-role">Cocina y otros</span>
+                <input
+                  type="number"
+                  id="cocina"
+                  value="6"
+                  min="0"
+                  max="20"
+                  aria-label="Número de personas de cocina y otros"
+                  onchange="calculate()"
+                />
+                <input
+                  type="number"
+                  id="precioCocina"
+                  value="0"
+                  min="0"
+                  step="0.5"
+                  aria-label="Paga cada persona de cocina y otros (€)"
+                  onchange="calculate()"
+                />
+              </div>
+            </div>
+          </section>
+
+          <section class="sheet" aria-labelledby="t-transporte">
+            <h2 class="sheet-title" id="t-transporte">Transporte y material</h2>
+            <p class="sheet-note">Importes totales; se reparten entre los niños.</p>
+            <div class="sheet-body fields">
+              <div class="field">
+                <label for="autobus">Autobús (€)</label>
+                <input
+                  type="number"
+                  id="autobus"
+                  value="750"
+                  min="0"
+                  step="50"
+                  onchange="calculate()"
+                />
+              </div>
+              <div class="field">
+                <label for="material">Material (€)</label>
+                <input
+                  type="number"
+                  id="material"
+                  value="850"
+                  min="0"
+                  step="50"
+                  onchange="calculate()"
+                />
+              </div>
+              <div class="field">
+                <label for="furgoneta">Furgoneta (€)</label>
+                <input
+                  type="number"
+                  id="furgoneta"
+                  value="750"
+                  min="0"
+                  step="50"
+                  onchange="calculate()"
+                />
+              </div>
+              <div class="field">
+                <label for="gasolina">Gasolina (€)</label>
+                <input
+                  type="number"
+                  id="gasolina"
+                  value="150"
+                  min="0"
+                  step="50"
+                  onchange="calculate()"
+                />
+              </div>
+            </div>
+          </section>
+
+          <section class="sheet" aria-labelledby="t-desglose">
+            <h2 class="sheet-title" id="t-desglose">Desglose del presupuesto</h2>
+            <p class="sheet-note">Lo que cuesta el campamento entero, por conceptos.</p>
+            <div class="sheet-body table-scroll">
+              <table class="summary-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Concepto</th>
+                    <th scope="col">Cálculo</th>
+                    <th scope="col">Total</th>
+                  </tr>
+                </thead>
+                <tbody id="summaryBody"></tbody>
+              </table>
+            </div>
+          </section>
         </div>
+
+        <aside class="tally" id="cuenta" aria-labelledby="t-cuenta">
+          <h2 class="tally-label" id="t-cuenta">Precio por niño</h2>
+          <div class="tally-price">
+            <span class="marker" id="precioTotal" data-live-price aria-live="polite">0€</span>
+          </div>
+          <p class="tally-hint">Se actualiza al cambiar cualquier dato.</p>
+
+          <div class="tally-group">
+            <h3 class="tally-group-title">De dónde sale</h3>
+            <dl class="ledger">
+              <div><dt>Estancia y comida</dt><dd id="estanciaComida">0€</dd></div>
+              <div><dt>Autobús</dt><dd id="costAutobus">0€</dd></div>
+              <div><dt>Material</dt><dd id="costMaterial">0€</dd></div>
+              <div><dt>Furgoneta y gasolina</dt><dd id="costFurgoneta">0€</dd></div>
+              <div><dt>Parte del personal</dt><dd id="costEducadores">0€</dd></div>
+              <div><dt>Margen</dt><dd id="costMargen">0€</dd></div>
+            </dl>
+          </div>
+
+          <div class="tally-group">
+            <h3 class="tally-group-title">Otros datos</h3>
+            <dl class="ledger">
+              <div><dt>Coste por persona y día</dt><dd id="costoPersonaDia">0€</dd></div>
+              <div><dt>Personas en total</dt><dd id="totalPersonas">0</dd></div>
+            </dl>
+          </div>
+
+          <div class="grand-total">
+            <div class="grand-total-label">Presupuesto total del campamento</div>
+            <div class="grand-total-value" id="presupuestoTotal">0€</div>
+          </div>
+        </aside>
       </div>
+    </main>
 
-      <div class="section">
-        <div class="section-title">Personal del Campamento</div>
-        <p
-          style="
-            font-size: 12px;
-            color: var(--color-text-tertiary);
-            margin-bottom: 1.5rem;
-          "
-        >
-          Ajusta el número de personas y el precio total que paga cada grupo.
-        </p>
-
-        <div class="rol-wrapper">
-          <div class="rol-left">
-            <div class="rol-label">Educadores</div>
-            <input
-              type="number"
-              id="educadores"
-              value="13"
-              min="0"
-              max="50"
-              class="rol-input"
-              onchange="calculate()"
-            />
-          </div>
-          <div class="precio-section">
-            <div class="precio-label">Pagan (€/total)</div>
-            <input
-              type="number"
-              id="precioEducador"
-              value="100"
-              min="0"
-              step="0.5"
-              class="precio-input"
-              onchange="calculate()"
-            />
-          </div>
-        </div>
-
-        <div class="rol-wrapper">
-          <div class="rol-left">
-            <div class="rol-label">Preeducadores</div>
-            <input
-              type="number"
-              id="preeducadores"
-              value="7"
-              min="0"
-              max="50"
-              class="rol-input"
-              onchange="calculate()"
-            />
-          </div>
-          <div class="precio-section">
-            <div class="precio-label">Pagan (€/total)</div>
-            <input
-              type="number"
-              id="precioPreeducador"
-              value="150"
-              min="0"
-              step="0.5"
-              class="precio-input"
-              onchange="calculate()"
-            />
-          </div>
-        </div>
-
-        <div class="rol-wrapper">
-          <div class="rol-left">
-            <div class="rol-label">Cocina y otros</div>
-            <input
-              type="number"
-              id="cocina"
-              value="6"
-              min="0"
-              max="20"
-              class="rol-input"
-              onchange="calculate()"
-            />
-          </div>
-          <div class="precio-section">
-            <div class="precio-label">Pagan (€/total)</div>
-            <input
-              type="number"
-              id="precioCocina"
-              value="0"
-              min="0"
-              step="0.5"
-              class="precio-input"
-              onchange="calculate()"
-            />
-          </div>
-        </div>
+    <div class="price-bar">
+      <div>
+        <span class="price-bar-label">Precio por niño</span>
+        <span class="price-bar-value" data-mirror="precioTotal">0€</span>
       </div>
-
-      <div class="section">
-        <div class="section-title">Costes de Transporte y Material</div>
-        <div class="input-grid">
-          <div class="input-group">
-            <label>Precio autobús (€)</label>
-            <input
-              type="number"
-              id="autobus"
-              value="750"
-              min="0"
-              step="50"
-              onchange="calculate()"
-            />
-          </div>
-          <div class="input-group">
-            <label>Presupuesto Material (€)</label>
-            <input
-              type="number"
-              id="material"
-              value="850"
-              min="0"
-              step="50"
-              onchange="calculate()"
-            />
-          </div>
-          <div class="input-group">
-            <label>Presupuesto Furgoneta (€)</label>
-            <input
-              type="number"
-              id="furgoneta"
-              value="750"
-              min="0"
-              step="50"
-              onchange="calculate()"
-            />
-          </div>
-          <div class="input-group">
-            <label>Gasolina Campamento (€)</label>
-            <input
-              type="number"
-              id="gasolina"
-              value="150"
-              min="0"
-              step="50"
-              onchange="calculate()"
-            />
-          </div>
-        </div>
-      </div>
-
-      <div class="section">
-        <div class="section-title">Resultados del Cálculo</div>
-        <div class="results-grid">
-          <div class="result-card">
-            <div class="result-label">Coste persona/día</div>
-            <div class="result-value" id="costoPersonaDia">19€</div>
-          </div>
-          <div class="result-card">
-            <div class="result-label">Estancia + comida total / persona</div>
-            <div class="result-value" id="estanciaComida">171€</div>
-          </div>
-          <div class="result-card">
-            <div class="result-label">Autobús/niño</div>
-            <div class="result-value" id="costAutobus">21€</div>
-          </div>
-          <div class="result-card">
-            <div class="result-label">Material/niño</div>
-            <div class="result-value" id="costMaterial">24€</div>
-          </div>
-          <div class="result-card">
-            <div class="result-label">Furgoneta/niño</div>
-            <div class="result-value" id="costFurgoneta">26€</div>
-          </div>
-          <div class="result-card">
-            <div class="result-label">Coste personal</div>
-            <div class="result-value" id="costEducadores">42€</div>
-          </div>
-          <div class="result-card">
-            <div class="result-label">Margen</div>
-            <div class="result-value" id="costMargen">20€</div>
-          </div>
-          <div class="result-card">
-            <div class="result-label">Total personas</div>
-            <div class="result-value" id="totalPersonas">20</div>
-          </div>
-          <div class="total-cost">
-            <div class="result-label">Precio total por niño</div>
-            <div class="result-value highlight" id="precioTotal">304€</div>
-          </div>
-        </div>
-
-        <table class="summary-table">
-          <thead>
-            <tr>
-              <th>Concepto</th>
-              <th>Cálculo</th>
-              <th style="text-align: right">Coste Total (€)</th>
-            </tr>
-          </thead>
-          <tbody id="summaryBody"></tbody>
-        </table>
-
-        <div
-          class="total-cost"
-          style="background: var(--color-background-success); margin-top: 1rem"
-        >
-          <div class="result-label" style="color: var(--color-text-success)">
-            Presupuesto Total del Campamento
-          </div>
-          <div
-            class="result-value highlight"
-            id="presupuestoTotal"
-            style="color: var(--color-text-success); font-size: 32px"
-          >
-            0€
-          </div>
-        </div>
-      </div>
+      <a href="#cuenta">Ver desglose</a>
     </div>
 
-    <script
-      type="module"
-      src="./src/campamento/generateCampamentoPDF.js"
-    ></script>
+    <footer class="site-footer">
+      <div class="container">
+        © 2026 Daniel Rovira Martínez. Distribuido bajo la licencia Apache 2.0.
+      </div>
+    </footer>
 
+    <script type="module" src="./src/campamento/generateCampamentoPDF.js"></script>
     <script type="module" src="./src/campamento/calculaCampamento.js"></script>
+    <script type="module" src="./src/shared/ui.js"></script>
   </body>
-  <footer>
-    <p>
-      © 2026 Daniel Rovira Martínez. Distribuido bajo la licencia Apache License
-      2.0.
-    </p>
-  </footer>
 </html>

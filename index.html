@@ -3,53 +3,84 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Índice de Calculadoras</title>
+    <meta name="description" content="Calcula cuánto paga cada niño en una excursión o un campamento." />
+    <meta name="theme-color" content="#ecf0f3" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0e1326" media="(prefers-color-scheme: dark)" />
+    <title>Presupuestos Juniors</title>
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
-    <div class="container">
-      <div class="page-header">
-        <div class="page-title">
-          <h1>Índice de Calculadoras</h1>
-          <p>
-            Aquí puedes elegir entre las calculadoras disponibles para
-            planificar presupuestos. Cada herramienta te ayuda a calcular costes
-            con participantes, transporte, actividades y pagos del personal.
-          </p>
-        </div>
-        <div class="header-actions">
-          <button
-            id="themeToggle"
-            class="icon-button theme-toggle"
-            type="button"
-          >
-            <span class="icon">🌓</span>
-            <span>Modo oscuro</span>
+    <script>
+      try {
+        var t = localStorage.getItem("siteTheme");
+        if (t === "dark" || (!t && matchMedia("(prefers-color-scheme: dark)").matches))
+          document.body.dataset.theme = "dark";
+      } catch (e) {}
+    </script>
+    <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+    <header class="topbar">
+      <div class="container topbar-inner">
+        <span class="brand">Presupuestos Juniors</span>
+        <div class="topbar-actions">
+          <button id="themeToggle" class="btn btn--icon-mobile" type="button">
+            <svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+              <circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2" />
+              <path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor" />
+            </svg>
+            <span class="btn-label--collapsible">Modo oscuro</span>
           </button>
         </div>
       </div>
+    </header>
 
-      <div class="cards">
-        <article class="card">
-          <h2>Calculadora de Excursiones</h2>
+    <main id="contenido" class="container home">
+      <h1 class="home-title">¿Cuánto paga cada niño?</h1>
+      <p class="home-lead">
+        Elige qué estás organizando. Ajusta niños, personal y gastos, y el
+        precio se recalcula al momento. Cuando lo tengas, descárgalo en PDF para
+        compartirlo.
+      </p>
+
+      <div class="choices">
+        <a class="choice" href="calculadora_excursiones.html">
+          <svg class="choice-icon" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="6" y="12" width="52" height="34" rx="7" />
+            <path d="M6 30h52M19 12v18M32 12v18M45 12v18" />
+            <circle cx="19" cy="47" r="5.5" fill="var(--sheet)" />
+            <circle cx="45" cy="47" r="5.5" fill="var(--sheet)" />
+          </svg>
+          <h2>Excursión</h2>
           <p>
-            Usa esta herramienta para presupuestar excursiones con niños,
-            educadores, preeducadores y otros. Gestión de gastos, actividades y
-            pagos del personal.
+            Una salida de un día: transporte, entradas y actividades, descontando
+            lo que aporta el personal.
           </p>
-          <a href="calculadora_excursiones.html">Ir a la calculadora</a>
-        </article>
-        <article class="card">
-          <h2>Calculadora de Campamento</h2>
+          <span class="choice-cta">Calcular una excursión</span>
+        </a>
+
+        <a class="choice" href="calculadora_campamento.html">
+          <svg class="choice-icon" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 54h56" />
+            <path d="M32 14 10 54M32 14l22 40" />
+            <path d="M32 32 25 54M32 32l7 22" />
+            <path d="M27 6l5 8 5-8" />
+          </svg>
+          <h2>Campamento</h2>
           <p>
-            Calcula el presupuesto del campamento con estancia, comida,
-            transporte, material y cuánto pagan educadores, preeducadores y
-            otros.
+            Varios días con estancia y comida, autobús, furgoneta, material y la
+            parte que pone el personal.
           </p>
-          <a href="calculadora_campamento.html">Ir a la calculadora</a>
-        </article>
+          <span class="choice-cta">Calcular un campamento</span>
+        </a>
       </div>
-    </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        © 2026 Daniel Rovira Martínez. Distribuido bajo la licencia Apache 2.0.
+      </div>
+    </footer>
+
     <script>
       const themeToggle = document.getElementById("themeToggle");
 
@@ -89,10 +120,4 @@
       initializeTheme();
     </script>
   </body>
-  <footer>
-    <p>
-      © 2026 Daniel Rovira Martínez. Distribuido bajo la licencia Apache License
-      2.0.
-    </p>
-  </footer>
 </html>

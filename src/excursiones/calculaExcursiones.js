@@ -48,16 +48,16 @@ function renderActivities() {
   activities.forEach((activity, index) => {
     const row = document.createElement("tr");
     row.innerHTML = `
-            <td><input type="text" value="${activity.name}" placeholder="Nueva actividad" class="rol-input" onchange="updateActivity(${index}, 'name', this.value)" /></td>
-            <td><input type="number" min="0" step="0.5" value="${activity.price}" class="rol-input" onchange="updateActivity(${index}, 'price', this.value)" /></td>
+            <td><input type="text" value="${activity.name}" placeholder="Ej.: Autobús" aria-label="Nombre del gasto ${index + 1}" class="rol-input" onchange="updateActivity(${index}, 'name', this.value)" /></td>
+            <td><input type="number" min="0" step="0.5" value="${activity.price}" aria-label="Precio del gasto ${index + 1} (€)" class="rol-input" onchange="updateActivity(${index}, 'price', this.value)" /></td>
             <td>
-              <select onchange="updateActivity(${index}, 'mode', this.value)">
+              <select aria-label="Cómo se cobra el gasto ${index + 1}" onchange="updateActivity(${index}, 'mode', this.value)">
                 <option value="total" ${activity.mode === "total" ? "selected" : ""}>Total</option>
                 <option value="porPersona" ${activity.mode === "porPersona" ? "selected" : ""}>Por persona</option>
                 <option value="porNino" ${activity.mode === "porNino" ? "selected" : ""}>Por niño</option>
               </select>
             </td>
-            <td><button type="button" class="button-secondary" onclick="removeActivity(${index})">Eliminar</button></td>
+            <td><button type="button" class="button-secondary" aria-label="Eliminar el gasto ${index + 1}" onclick="removeActivity(${index})">Eliminar</button></td>
           `;
     body.appendChild(row);
   });
