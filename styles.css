@@ -1186,6 +1186,18 @@ body:has(.drawer[open]) {
     0 0 0 100vmax rgba(8, 12, 28, 0.6);
 }
 
+/* Si lo resaltado está dentro del panel del resultado o de la barra
+   superior, ese contenedor sube de capa y deja de recortar, para que el
+   oscurecido cubra toda la página. */
+.tally:has(.tour-target),
+.topbar:has(.tour-target) {
+  z-index: 51;
+}
+.tally:has(.tour-target) {
+  max-height: none;
+  overflow: visible;
+}
+
 /* Siempre centrada abajo: el mismo sitio en todos los pasos. */
 .tour-card {
   position: fixed;

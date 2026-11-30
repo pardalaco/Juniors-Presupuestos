@@ -19,7 +19,9 @@
     <header class="topbar">
       <div class="container topbar-inner">
         <div class="topbar-start">
-          <button type="button" id="abrirGuardados" class="btn btn--icon-mobile" aria-haspopup="dialog" aria-controls="guardados">
+          <button type="button" id="abrirGuardados" class="btn btn--icon-mobile" aria-haspopup="dialog" aria-controls="guardados"
+            data-tour="6" data-tour-title="Tus presupuestos guardados"
+            data-tour-text="Aquí los encontrarás otro día para abrirlos, seguir editándolos o eliminarlos. Para repetir esta guía, pulsa «Ver guía» (el botón con «?»).">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M4 6h16M4 12h16M4 18h10" />
             </svg>
@@ -323,7 +325,7 @@
 
         <aside class="tally" id="cuenta" aria-labelledby="t-cuenta"
           data-tour="4" data-tour-title="El resultado"
-          data-tour-text="Aquí ves el precio por niño y de dónde sale; se actualiza solo. Cuando lo tengas, guárdalo para recuperarlo otro día o pulsa «Descargar PDF». Para repetir esta guía, pulsa «Ver guía» (el botón con «?») arriba.">
+          data-tour-text="Aquí ves el precio por niño y de dónde sale; se actualiza solo. Cuando lo tengas, puedes descargarlo con «Descargar PDF», arriba.">
           <h2 class="tally-label" id="t-cuenta">Precio por niño</h2>
           <div class="tally-price">
             <span class="marker" id="precioTotal" data-live-price aria-live="polite">0€</span>
@@ -354,7 +356,9 @@
             <div class="grand-total-label">Presupuesto total del campamento</div>
             <div class="grand-total-value" id="presupuestoTotal">0€</div>
           </div>
-          <div class="save-actions">
+          <div class="save-actions"
+            data-tour="5" data-tour-title="Guardar el presupuesto"
+            data-tour-text="Pulsa «Guardar presupuesto» para guardarlo con todos sus datos. Se guarda solo en este navegador y dispositivo, sin cuentas ni contraseñas.">
             <button type="button" class="btn btn--primary btn--block" id="guardarPresupuesto">
               Guardar presupuesto
             </button>
