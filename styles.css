@@ -291,7 +291,11 @@ a.brand:hover {
     clip: rect(0 0 0 0);
     white-space: nowrap;
   }
+  /* Solo queda el icono: sin el hueco (gap) que separaba el texto oculto,
+     que lo desplazaba a la izquierda. */
   #generatePDF {
+    gap: 0;
+    min-width: 44px;
     padding: 0.5rem 0.625rem;
   }
 }
