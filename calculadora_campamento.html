@@ -18,7 +18,21 @@
 
     <header class="topbar">
       <div class="container topbar-inner">
-        <a class="brand" href="index.html">Presupuestos Juniors</a>
+        <div class="topbar-start">
+          <button type="button" id="abrirGuardados" class="btn btn--icon-mobile" aria-haspopup="dialog" aria-controls="guardados">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 6h16M4 12h16M4 18h10" />
+            </svg>
+            <span class="btn-label--collapsible">Guardados</span>
+            <span class="saved-count">0</span>
+          </button>
+          <a class="brand" href="index.html">
+            <svg class="brand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 11.5 12 5l8 6.5M6.5 10v9h11v-9" />
+            </svg>
+            <span class="brand-text">Presupuestos Juniors</span>
+          </a>
+        </div>
         <div class="topbar-actions">
           <button id="tourButton" class="btn btn--icon-mobile" type="button">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -39,29 +53,39 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M12 4v11M7 10l5 5 5-5M5 20h14" />
             </svg>
-            <span><span class="btn-label--collapsible">Descargar </span>PDF</span>
+            <span><span class="btn-label--collapsible">Descargar </span><span class="pdf-short">PDF</span></span>
           </button>
         </div>
       </div>
     </header>
+
+    <dialog class="drawer" id="guardados" aria-labelledby="t-guardados">
+      <div class="drawer-inner">
+        <div class="drawer-head">
+          <h2 class="drawer-title" id="t-guardados">Presupuestos guardados</h2>
+          <button type="button" class="btn drawer-close" aria-label="Cerrar">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <path d="M6 6l12 12M18 6 6 18" />
+            </svg>
+          </button>
+        </div>
+        <p class="saved-note">
+          Se guardan solo en este navegador y dispositivo. Si borras los datos
+          del navegador, se pierden.
+        </p>
+        <p class="saved-empty">
+          Aún no has guardado ningún presupuesto. Cuando tengas uno, pulsa
+          «Guardar presupuesto» debajo del resultado.
+        </p>
+        <ul class="saved-list"></ul>
+      </div>
+    </dialog>
 
     <main id="contenido" class="container">
       <div class="page-intro">
         <h1>Campamento</h1>
         <p>Ajusta los datos y el precio por niño se recalcula al momento.</p>
       </div>
-
-      <details class="saved" id="guardados" hidden>
-        <summary>
-          <span>Presupuestos guardados</span>
-          <span class="saved-count">0</span>
-        </summary>
-        <p class="saved-note">
-          Se guardan solo en este navegador y dispositivo. Si borras los datos
-          del navegador, se pierden.
-        </p>
-        <ul class="saved-list"></ul>
-      </details>
 
       <div class="calc-layout">
         <div class="calc-main">

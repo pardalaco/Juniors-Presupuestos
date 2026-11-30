@@ -168,6 +168,12 @@ a.brand:hover {
   color: var(--pen);
 }
 
+/* En las calculadoras, la marca lleva un icono de casa que solo se ve en
+   móvil (sustituye al texto para que quepan los botones). */
+.brand-icon {
+  display: none;
+}
+
 .topbar-actions {
   display: flex;
   align-items: center;
@@ -239,7 +245,7 @@ a.brand:hover {
     white-space: nowrap;
   }
   .btn--icon-mobile {
-    padding: 0.5rem 0.75rem;
+    padding: 0.5rem 0.625rem;
   }
   .brand {
     max-width: 7.5em;
@@ -247,8 +253,46 @@ a.brand:hover {
     line-height: 1.05;
     white-space: normal;
   }
+  .brand:has(.brand-icon) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 40px;
+    min-height: 44px;
+  }
+  .brand-icon {
+    display: block;
+    width: 24px;
+    height: 24px;
+  }
+  .brand-icon + .brand-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  .topbar-start,
   .topbar-actions {
     gap: 0.375rem;
+  }
+  .topbar-inner {
+    gap: 0.5rem;
+  }
+}
+
+@media (max-width: 420px) {
+  .pdf-short {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  #generatePDF {
+    padding: 0.5rem 0.625rem;
   }
 }
 
@@ -788,62 +832,116 @@ select {
   display: none;
 }
 
-/* Lista de presupuestos guardados */
-.saved {
-  margin-bottom: 16px;
-  background: var(--sheet);
-  border: 1px solid var(--line);
-  border-radius: var(--r-sheet);
-}
-
-.saved > summary {
+/* Panel lateral de presupuestos guardados (<dialog id="guardados">) */
+.topbar-start {
   display: flex;
   align-items: center;
-  gap: 0.625rem;
-  min-height: 52px;
-  padding: 0.75rem 1.25rem;
-  font-weight: 700;
-  cursor: pointer;
-  list-style: none;
+  gap: 0.75rem;
+  min-width: 0;
 }
-.saved > summary::-webkit-details-marker {
-  display: none;
-}
-/* Flecha que gira al abrir */
-.saved > summary::after {
-  content: "";
-  width: 0.5rem;
-  height: 0.5rem;
-  margin-left: auto;
-  border-right: 2px solid var(--ink-soft);
-  border-bottom: 2px solid var(--ink-soft);
-  transform: rotate(45deg);
-  transition: transform 0.15s ease;
-}
-.saved[open] > summary::after {
-  transform: rotate(225deg);
-}
-@media (prefers-reduced-motion: reduce) {
-  .saved > summary::after {
-    transition: none;
-  }
+
+#abrirGuardados .saved-count {
+  margin-left: 0.125rem;
 }
 
 .saved-count {
-  min-width: 1.75rem;
-  padding: 0.0625rem 0.5rem;
+  min-width: 1.5rem;
+  padding: 0.0625rem 0.4rem;
   border-radius: 999px;
   background: var(--pen);
   color: var(--on-pen);
-  font-size: 0.8125rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.4;
   text-align: center;
   font-variant-numeric: tabular-nums;
 }
 
+.drawer {
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: min(400px, 88vw);
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-right: 2px solid var(--ink);
+  background: var(--sheet);
+  color: var(--ink);
+  overflow: hidden;
+}
+
+.drawer::backdrop {
+  background: rgba(8, 12, 28, 0.5);
+}
+
+.drawer[open] {
+  animation: drawer-in 0.22s cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+@keyframes drawer-in {
+  from {
+    transform: translateX(-100%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .drawer[open] {
+    animation: none;
+  }
+}
+
+body:has(.drawer[open]) {
+  overflow: hidden;
+}
+
+.drawer-inner {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.drawer-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1rem 0.75rem 1.25rem;
+  background: var(--sheet);
+}
+
+.drawer-title {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 800;
+  font-stretch: 85%;
+  line-height: 1.1;
+}
+
+.drawer-close {
+  padding: 0.5rem;
+  border-color: transparent;
+  background: transparent;
+}
+
 .saved-note {
-  padding: 0 1.25rem 0.75rem;
+  padding: 0 1.25rem 1rem;
   font-size: 0.875rem;
   color: var(--ink-faint);
+}
+
+.saved-empty {
+  margin: 0 1.25rem;
+  padding: 1rem;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--r-field);
+  color: var(--ink-soft);
 }
 
 .saved-list {
@@ -851,20 +949,17 @@ select {
   border-top: 1px solid var(--line);
 }
 
+/* En la columna, cada presupuesto en vertical: datos y debajo los botones. */
 .saved-item {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem 1rem;
-  padding: 0.75rem 1.25rem;
+  flex-direction: column;
+  gap: 0.625rem;
+  padding: 1rem 1.25rem;
   border-bottom: 1px solid var(--line);
-}
-.saved-item:last-child {
-  border-bottom: none;
 }
 .saved-item.is-open {
   background: var(--sheet-alt);
-  box-shadow: inset 3px 0 0 var(--pen);
+  box-shadow: inset 4px 0 0 var(--pen);
 }
 
 .saved-info {
@@ -874,6 +969,7 @@ select {
 }
 .saved-name {
   font-weight: 700;
+  font-size: 1.0625rem;
   overflow-wrap: anywhere;
 }
 .saved-meta {
@@ -885,7 +981,9 @@ select {
 .saved-actions {
   display: flex;
   gap: 0.5rem;
-  flex: none;
+}
+.saved-actions .btn {
+  min-height: 40px;
 }
 
 .btn--danger {
@@ -896,16 +994,6 @@ select {
 .btn--danger:hover {
   border-color: transparent;
   background: color-mix(in srgb, var(--red-pen) 10%, transparent);
-}
-
-@media (max-width: 560px) {
-  .saved-item {
-    flex-direction: column;
-    align-items: stretch;
-  }
-  .saved-actions .btn {
-    flex: 1;
-  }
 }
 
 /* Barra de precio fija en móvil */

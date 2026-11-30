@@ -9,8 +9,12 @@
 //   escribir(datos)    rellena el formulario con esos datos y recalcula
 //   resumen()          { precioPorNino, total } para mostrar en la lista
 //
-// HTML necesario: #guardados (details) con .saved-count y .saved-list,
-// #guardarPresupuesto, #guardarComoNuevo y #estadoGuardado.
+// HTML necesario:
+//   #guardados         <dialog> lateral (izquierda) con .saved-list,
+//                      .saved-empty y .drawer-close
+//   #abrirGuardados    botón de la barra superior que lo abre
+//   .saved-count       contador(es) del número de guardados
+//   #guardarPresupuesto, #guardarComoNuevo y #estadoGuardado en el resultado
 
 import { euros } from "./formato.js";
 
@@ -54,11 +58,22 @@ export function registrarGuardado({
 }) {
   const panel = document.getElementById("guardados");
   const lista = panel?.querySelector(".saved-list");
-  const contador = panel?.querySelector(".saved-count");
+  const vacio = panel?.querySelector(".saved-empty");
+  const contadores = document.querySelectorAll(".saved-count");
+  const btnAbrirPanel = document.getElementById("abrirGuardados");
+  const btnCerrarPanel = panel?.querySelector(".drawer-close");
   const btnGuardar = document.getElementById("guardarPresupuesto");
   const btnComoNuevo = document.getElementById("guardarComoNuevo");
   const estado = document.getElementById("estadoGuardado");
   if (!panel || !lista || !btnGuardar) return;
+
+  const abrirPanel = () => {
+    pintar();
+    if (!panel.open) panel.showModal();
+  };
+  const cerrarPanel = () => {
+    if (panel.open) panel.close();
+  };
 
   let actualId = null; // presupuesto abierto (si se abrió uno guardado)
   let instantanea = JSON.stringify(leer()); // para detectar cambios sin guardar
@@ -76,8 +91,15 @@ export function registrarGuardado({
     // Si el abierto se borró desde otra pestaña, deja de estar abierto.
     if (actualId && !guardados.some((p) => p.id === actualId)) actualId = null;
 
-    panel.hidden = guardados.length === 0;
-    if (contador) contador.textContent = String(guardados.length);
+    contadores.forEach((c) => (c.textContent = String(guardados.length)));
+    if (btnAbrirPanel) {
+      btnAbrirPanel.setAttribute(
+        "aria-label",
+        `Presupuestos guardados (${guardados.length})`,
+      );
+    }
+    if (vacio) vacio.hidden = guardados.length > 0;
+    lista.hidden = guardados.length === 0;
 
     lista.innerHTML = "";
     guardados.forEach((p) => {
@@ -159,7 +181,7 @@ export function registrarGuardado({
     actualId = item.id;
     instantanea = JSON.stringify(datos);
     pintar();
-    avisar(`Guardado como «${nombre}». Lo encontrarás en «Presupuestos guardados».`);
+    avisar(`Guardado como «${nombre}». Lo encontrarás en «Guardados», arriba a la izquierda.`);
   }
 
   function abrirPresupuesto(id) {
@@ -178,7 +200,7 @@ export function registrarGuardado({
     actualId = id;
     instantanea = JSON.stringify(leer());
     pintar();
-    panel.open = false;
+    cerrarPanel();
     avisar(`Abierto «${item.nombre}». Los cambios se guardan con «Guardar cambios».`);
     document.getElementById("contenido")?.scrollIntoView({ block: "start" });
   }
@@ -202,6 +224,14 @@ export function registrarGuardado({
 
   btnGuardar.addEventListener("click", () => guardar(false));
   btnComoNuevo?.addEventListener("click", () => guardar(true));
+
+  // Panel lateral: se abre desde la barra superior y se cierra con la ✕,
+  // con Esc (lo hace el propio <dialog>) o pulsando fuera de la columna.
+  btnAbrirPanel?.addEventListener("click", abrirPanel);
+  btnCerrarPanel?.addEventListener("click", cerrarPanel);
+  panel.addEventListener("click", (e) => {
+    if (e.target === panel) cerrarPanel(); // clic en el fondo oscuro
+  });
 
   // Mantener la lista al día si se guarda desde otra pestaña.
   window.addEventListener("storage", (e) => {
