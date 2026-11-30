@@ -52,22 +52,22 @@ function renderArticulos() {
         </div>
         <div class="field">
           <label for="${id("coste")}">Coste por unidad (€)</label>
-          <input type="number" id="${id("coste")}" data-field="coste" min="0" step="0.01" placeholder="0" />
+          <input type="number" id="${id("coste")}" data-field="coste" min="0" step="any" placeholder="0" />
         </div>
       </div>
       <div class="staff article-sales">
         <div class="staff-head" aria-hidden="true">
-          <span></span><span>Precio de venta (€)</span><span>Vendidas</span>
+          <span></span><span>Precio de venta (€)</span><span>Ventas previstas</span>
         </div>
         <div class="staff-row">
           <span class="staff-role">Niños</span>
-          <input type="number" data-field="precioNinos" min="0" step="0.01" placeholder="0" aria-label="Precio de venta a niños del artículo ${n} (€)" />
-          <input type="number" data-field="vendidasNinos" min="0" step="1" placeholder="0" aria-label="Unidades vendidas a niños del artículo ${n}" />
+          <input type="number" data-field="precioNinos" min="0" step="any" placeholder="0" aria-label="Precio de venta a niños del artículo ${n} (€)" />
+          <input type="number" data-field="vendidasNinos" min="0" step="1" placeholder="0" aria-label="Ventas previstas a niños del artículo ${n}" />
         </div>
         <div class="staff-row">
           <span class="staff-role">Colaboradores</span>
-          <input type="number" data-field="precioColab" min="0" step="0.01" placeholder="0" aria-label="Precio de venta a colaboradores del artículo ${n} (€)" />
-          <input type="number" data-field="vendidasColab" min="0" step="1" placeholder="0" aria-label="Unidades vendidas a colaboradores del artículo ${n}" />
+          <input type="number" data-field="precioColab" min="0" step="any" placeholder="0" aria-label="Precio de venta a colaboradores del artículo ${n} (€)" />
+          <input type="number" data-field="vendidasColab" min="0" step="1" placeholder="0" aria-label="Ventas previstas a colaboradores del artículo ${n}" />
         </div>
       </div>
       <p class="article-summary"></p>
@@ -134,7 +134,7 @@ function renderGastos() {
       </div>
       <div class="field expense-amount">
         <label for="g${i}-importe">Importe (€)</label>
-        <input type="number" id="g${i}-importe" data-field="importe" min="0" step="0.01" placeholder="0" />
+        <input type="number" id="g${i}-importe" data-field="importe" min="0" step="any" placeholder="0" />
       </div>
       <button type="button" class="btn btn--danger" data-action="eliminar" aria-label="Eliminar el gasto ${n}">Eliminar</button>`;
     li.querySelector('[data-field="nombre"]').value = gasto.nombre;
@@ -188,7 +188,7 @@ function resumenArticulo(a) {
   if (a.costePedido > 0 && a.minimoVender !== null) {
     partes.push(
       a.minimoVender > a.pedidas
-        ? "Ni vendiendo todas se cubre lo que cuesta el pedido."
+        ? "Ni vendiendo todas se cubriría lo que cuesta el pedido."
         : `Para cubrir lo que cuesta hay que vender al menos ${a.minimoVender} de ${a.pedidas}.`,
     );
   }
@@ -258,10 +258,10 @@ function calculate() {
   setText(
     "margenTexto",
     r.beneficio < 0
-      ? "Con estos datos se pierde dinero."
+      ? "Con esta previsión se perdería dinero."
       : r.margenVentas !== null
-        ? `Es el ${porcentaje(r.margenVentas)} de lo que se ingresa.`
-        : "Se actualiza al cambiar cualquier dato.",
+        ? `Sería el ${porcentaje(r.margenVentas)} de lo que se ingrese.`
+        : "Es una estimación: se actualiza al cambiar cualquier dato.",
   );
 
   setText("ingresos", euros(r.ingresos));
@@ -284,7 +284,7 @@ function calculate() {
     aviso.hidden = a.vendidasDeMas === 0;
     aviso.textContent = aviso.hidden
       ? ""
-      : `Hay ${a.vendidas} vendidas pero solo ${a.pedidas} pedidas. Revisa las cantidades.`;
+      : `Prevés vender ${a.vendidas} pero solo pedís ${a.pedidas}. Revisa las cantidades.`;
   });
 
   renderDesglose(r);
@@ -355,6 +355,6 @@ registrarGuardado({
   },
   resumen() {
     const r = calcularMerchandising(leerDatos());
-    return { texto: `${euros(r.beneficio)} de beneficio`, beneficio: r.beneficio };
+    return { texto: `${euros(r.beneficio)} de beneficio estimado`, beneficio: r.beneficio };
   },
 });

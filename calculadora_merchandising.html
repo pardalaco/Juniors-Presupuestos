@@ -85,8 +85,8 @@
       <div class="page-intro">
         <h1>Merchandising</h1>
         <p>
-          Calcula cuánto cuesta el pedido, cuánto se ingresa vendiéndolo y el
-          beneficio que queda.
+          Calcula cuánto cuesta el pedido y, según las ventas que preveis, cuánto
+          se ingresaría y el beneficio que quedaría.
         </p>
       </div>
 
@@ -111,7 +111,7 @@
 
           <section class="sheet" aria-labelledby="t-articulos"
             data-tour="2" data-tour-title="Artículos"
-            data-tour-text="Añade cada artículo: cuántos pedís, cuánto os cuesta cada uno, a qué precio lo vendéis a niños y a colaboradores y cuántos se han vendido (o pensáis vender).">
+            data-tour-text="Añade cada artículo: cuántos pedís, cuánto os cuesta cada uno, a qué precio lo vendéis a niños y a colaboradores y cuántos pensáis vender a cada uno. Son estimaciones: puedes cambiarlas cuando quieras.">
             <h2 class="sheet-title" id="t-articulos">Artículos</h2>
             <p class="sheet-note">
               Un bloque por cada cosa que encargáis: camisetas, sudaderas,
@@ -154,17 +154,17 @@
           <section class="sheet" aria-labelledby="t-desglose">
             <h2 class="sheet-title" id="t-desglose">Desglose por artículo</h2>
             <p class="sheet-note">
-              Lo que cuesta, lo que se ingresa y lo que se gana con cada uno.
+              Estimación según las ventas previstas: lo que cuesta cada artículo, lo que se ingresaría y lo que se ganaría.
             </p>
             <div class="sheet-body table-scroll">
               <table class="summary-table summary-table--with-total summary-table--numeric">
                 <thead>
                   <tr>
                     <th scope="col">Artículo</th>
-                    <th scope="col">Vendidas</th>
+                    <th scope="col">Ventas previstas</th>
                     <th scope="col">Coste</th>
-                    <th scope="col">Ingresos</th>
-                    <th scope="col">Beneficio</th>
+                    <th scope="col">Ingresos previstos</th>
+                    <th scope="col">Beneficio estimado</th>
                   </tr>
                 </thead>
                 <tbody id="summaryBody"></tbody>
@@ -175,8 +175,8 @@
 
         <aside class="tally" id="cuenta" aria-labelledby="t-cuenta"
           data-tour="4" data-tour-title="El resultado"
-          data-tour-text="Aquí ves el beneficio y de dónde sale; se actualiza solo. Cuando lo tengas, guárdalo para recuperarlo otro día o pulsa «Descargar PDF». Para repetir esta guía, pulsa «Ver guía» (el botón con «?») arriba.">
-          <h2 class="tally-label" id="t-cuenta">Beneficio</h2>
+          data-tour-text="Aquí ves el beneficio estimado y de dónde sale; se actualiza solo. Cuando lo tengas, guárdalo para recuperarlo otro día o pulsa «Descargar PDF». Para repetir esta guía, pulsa «Ver guía» (el botón con «?») arriba.">
+          <h2 class="tally-label" id="t-cuenta">Beneficio estimado</h2>
           <div class="tally-price">
             <span class="marker" id="beneficio" data-live-price aria-live="polite">0 €</span>
           </div>
@@ -185,21 +185,21 @@
           <div class="tally-group">
             <h3 class="tally-group-title">De dónde sale</h3>
             <dl class="ledger">
-              <div><dt>Ingresos por ventas</dt><dd id="ingresos">0 €</dd></div>
+              <div><dt>Ingresos previstos</dt><dd id="ingresos">0 €</dd></div>
               <div><dt>Coste del pedido</dt><dd id="costePedido">0 €</dd></div>
               <div><dt>Otros gastos</dt><dd id="otrosGastosRes">0 €</dd></div>
-              <div class="ledger-total"><dt>Beneficio</dt><dd id="beneficioLedger">0 €</dd></div>
+              <div class="ledger-total"><dt>Beneficio estimado</dt><dd id="beneficioLedger">0 €</dd></div>
             </dl>
           </div>
 
           <div class="tally-group">
-            <h3 class="tally-group-title">Unidades</h3>
+            <h3 class="tally-group-title">Unidades (previsión)</h3>
             <dl class="ledger">
               <div><dt>Pedidas</dt><dd id="unidadesPedidas">0</dd></div>
-              <div><dt>Vendidas</dt><dd id="unidadesVendidas">0</dd></div>
-              <div><dt>Sin vender</dt><dd id="sinVender">0</dd></div>
-              <div><dt>Dinero en lo que queda sin vender<small>Lo que costaron</small></dt><dd id="costeSinVender">0 €</dd></div>
-              <div><dt>Beneficio si se venden las que quedan<small>A precio de niño</small></dt><dd id="beneficioMax">0 €</dd></div>
+              <div><dt>Ventas previstas</dt><dd id="unidadesVendidas">0</dd></div>
+              <div><dt>Sobrarían</dt><dd id="sinVender">0</dd></div>
+              <div><dt>Coste de las que sobrarían<small>Dinero que quedaría en stock</small></dt><dd id="costeSinVender">0 €</dd></div>
+              <div><dt>Beneficio si se vendieran todas<small>Las que sobran, a precio de niño</small></dt><dd id="beneficioMax">0 €</dd></div>
             </dl>
           </div>
 
@@ -222,7 +222,7 @@
 
     <div class="price-bar">
       <div>
-        <span class="price-bar-label">Beneficio</span>
+        <span class="price-bar-label">Beneficio estimado</span>
         <span class="price-bar-value" data-mirror="beneficio">0 €</span>
       </div>
       <a href="#cuenta">Ver desglose</a>

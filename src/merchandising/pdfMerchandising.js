@@ -25,19 +25,19 @@ export function crearPDFMerchandising(d, r, fecha, fuentes) {
     detalles: [
       plural(articulos.length, "artículo", "artículos"),
       `${plural(r.unidadesPedidas, "unidad pedida", "unidades pedidas")}`,
-      `${plural(r.unidadesVendidas, "vendida", "vendidas")}`,
+      `${plural(r.unidadesVendidas, "venta prevista", "ventas previstas")}`,
     ],
     fecha,
   });
 
   kit.resumen([
     {
-      etiqueta: r.beneficio < 0 ? "Pérdida" : "Beneficio",
+      etiqueta: r.beneficio < 0 ? "Pérdida estimada" : "Beneficio estimado",
       valor: euros(r.beneficio),
       nota:
         r.margenVentas !== null && r.beneficio >= 0
-          ? `El ${porcentaje(r.margenVentas)} de lo ingresado`
-          : "Ingresos menos costes",
+          ? `El ${porcentaje(r.margenVentas)} de los ingresos previstos`
+          : "Ingresos previstos menos costes",
       tono: "marker",
     },
     {
@@ -47,9 +47,9 @@ export function crearPDFMerchandising(d, r, fecha, fuentes) {
       tono: "pine",
     },
     {
-      etiqueta: "Vendidas",
+      etiqueta: "Ventas previstas",
       valor: `${r.unidadesVendidas} de ${r.unidadesPedidas}`,
-      nota: r.sinVender ? `Quedan ${r.sinVender} sin vender` : "No queda ninguna",
+      nota: r.sinVender ? `Sobrarían ${r.sinVender}` : "No sobraría ninguna",
       tono: "plain",
     },
   ]);
@@ -62,15 +62,15 @@ export function crearPDFMerchandising(d, r, fecha, fuentes) {
     return partes.join(" + ");
   };
   kit.tabla({
-    titulo: "De dónde sale el beneficio",
-    explicacion: "Lo que se ingresa vendiendo, menos lo que cuesta el pedido y los otros gastos.",
+    titulo: "De dónde sale el beneficio estimado",
+    explicacion: "Lo que se prevé ingresar vendiendo, menos lo que cuesta el pedido y los otros gastos.",
     columnas: [
       { titulo: "Concepto", ancho: 52 },
       { titulo: "Cálculo", secundaria: true },
       { titulo: "Importe", ancho: 32, alinear: "right" },
     ],
     filas: [
-      ...articulos.map((a) => [`Ventas: ${a.nombre}`, calculoVentas(a), euros(a.ingresos)]),
+      ...articulos.map((a) => [`Ventas previstas: ${a.nombre}`, calculoVentas(a), euros(a.ingresos)]),
       ...articulos.map((a) => [
         `Pedido: ${a.nombre}`,
         `${a.pedidas} × ${euros(a.coste)}`,
@@ -78,7 +78,7 @@ export function crearPDFMerchandising(d, r, fecha, fuentes) {
       ]),
       ...gastos.map((g) => [g.nombre, "", euros(-g.importe)]),
     ],
-    total: [r.beneficio < 0 ? "Pérdida" : "Beneficio", "", euros(r.beneficio)],
+    total: [r.beneficio < 0 ? "Pérdida estimada" : "Beneficio estimado", "", euros(r.beneficio)],
     tonoTotal: "marker",
   });
 
@@ -95,13 +95,13 @@ export function crearPDFMerchandising(d, r, fecha, fuentes) {
   });
   kit.tabla({
     titulo: "Desglose por artículo",
-    explicacion: "Lo que cuesta pedir cada artículo, lo que se ingresa vendiéndolo y lo que queda; debajo, los otros gastos.",
+    explicacion: "Según las ventas previstas: lo que cuesta pedir cada artículo, lo que se ingresaría y lo que quedaría; debajo, los otros gastos.",
     columnas: [
       { titulo: "Artículo" },
-      { titulo: "Vendidas", ancho: 26, alinear: "right" },
-      { titulo: "Coste", ancho: 30, alinear: "right" },
-      { titulo: "Ingresos", ancho: 30, alinear: "right" },
-      { titulo: "Beneficio", ancho: 30, alinear: "right" },
+      { titulo: "Ventas previstas", ancho: 32, alinear: "right" },
+      { titulo: "Coste", ancho: 28, alinear: "right" },
+      { titulo: "Ingresos", ancho: 28, alinear: "right" },
+      { titulo: "Beneficio", ancho: 28, alinear: "right" },
     ],
     filas: filasArticulo,
     total: [
@@ -145,18 +145,18 @@ export function crearPDFMerchandising(d, r, fecha, fuentes) {
     if (a.costePedido > 0 && a.minimoVender !== null) {
       notas.push(
         a.minimoVender > a.pedidas
-          ? `${a.nombre}: ni vendiendo todas se cubre lo que cuesta el pedido.`
+          ? `${a.nombre}: ni vendiendo todas se cubriría lo que cuesta el pedido.`
           : `${a.nombre}: hay que vender al menos ${a.minimoVender} de ${a.pedidas} para cubrir lo que cuesta.`,
       );
     }
     if (a.vendidasDeMas > 0) {
-      notas.push(`${a.nombre}: hay ${a.vendidas} vendidas pero solo ${a.pedidas} pedidas.`);
+      notas.push(`${a.nombre}: se prevé vender ${a.vendidas} pero solo se piden ${a.pedidas}.`);
     }
   });
   if (r.sinVender > 0) {
     notas.push(
-      `Quedan ${plural(r.sinVender, "unidad", "unidades")} sin vender, que costaron ${euros(r.costeSinVender)}. ` +
-        `Si se vendieran a precio de niño, el beneficio sería de ${euros(r.beneficioSiSeVendenTodas)}.`,
+      `Según la previsión sobrarían ${plural(r.sinVender, "unidad", "unidades")}, que cuestan ${euros(r.costeSinVender)}. ` +
+        `Si también se vendieran, a precio de niño, el beneficio sería de ${euros(r.beneficioSiSeVendenTodas)}.`,
     );
   }
   if (notas.length) {
