@@ -1,7 +1,7 @@
 {
   "name": "juniors-presupuestos",
   "version": "2.0.0",
-  "description": "Esta colección de páginas HTML está diseñada para ayudar a calcular presupuestos de actividades escolares: campamentos y excursiones.",
+  "description": "Web para calcular presupuestos de las actividades del grupo Juniors: excursiones, campamentos y merchandising, con guardado en el navegador y exportación a PDF.",
   "main": "index.js",
   "scripts": {
     "test": "vitest run",
@@ -19,7 +19,7 @@
   },
   "keywords": [],
   "author": "",
-  "license": "ISC",
+  "license": "Apache-2.0",
   "type": "commonjs",
   "bugs": {
     "url": "https://github.com/pardalaco/Juniors-Presupuestos/issues"
