@@ -4,16 +4,26 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-Static multi-page web app (Spanish UI) for calculating budgets of youth-group activities: **excursiones** (day trips), **campamentos** (camps) and **merchandising** (ordering and selling T-shirts etc.), each with PDF export via `jspdf`. No backend, no framework, no tests, no linter. All UI text, identifiers and comments are in Spanish — keep it that way.
+Static multi-page web app (Spanish UI) for calculating budgets of youth-group activities: **excursiones** (day trips), **campamentos** (camps) and **merchandising** (ordering and selling T-shirts etc.), each with PDF export via `jspdf`. No backend, no framework, no linter; tests with Vitest. All UI text, identifiers and comments are in Spanish — keep it that way.
 
 ## Commands
 
 - `npm run dev` — Vite dev server (http://localhost:5173/Juniors-Presupuestos/)
 - `npm run build` — build to `dist/`
 - `npm run preview` — serve the built `dist/`
-- `npm run build-deploy` — build and publish `dist/` to GitHub Pages (`gh-pages` branch). Note: `npm run deploy` only publishes the existing `dist/` without rebuilding.
+- `npm run build-deploy` — run the tests, build and publish `dist/` to GitHub Pages (`gh-pages` branch). Note: `npm run deploy` only publishes the existing `dist/` without rebuilding or testing.
+- `npm test` — run all tests once (Vitest); `npm run test:watch` to re-run on changes; `npx vitest run tests/pdf.test.js` for one file, `-t "<name>"` for one test.
+- A Husky `pre-push` hook ([.husky/pre-push](.husky/pre-push)) runs `npm test` and cancels the push if anything fails (`git push --no-verify` skips it). Hooks are installed by the `prepare` script on `npm install`.
 
 The pages import `jspdf` as a bare module specifier, so they must be served through Vite; opening the HTML files directly in a browser (as the README suggests) no longer works.
+
+## Tests
+
+Tests live in [tests/](tests/) (config: [vitest.config.js](vitest.config.js); sample data and helpers in [tests/helpers.js](tests/helpers.js)):
+- `campamento` / `excursion` / `merchandising` / `formato` — the pure models and `euros()`. When a formula changes, update the expected values here.
+- `pdf.test.js` — builds every PDF in Node. Text is only readable when generated **without** fonts (Helvetica); `textoPDF(doc, page)` reads `doc.internal.pages` and un-escapes `€` and parentheses. With fonts it only checks the PDF is valid, embeds the TTF and has the same page count.
+- `guardados.test.js` — runs in jsdom (`// @vitest-environment jsdom`), stubbing `showModal`/`close`/`scrollIntoView`.
+- `estructura.test.js` — static checks: every `getElementById` id used by a calculator's scripts exists in its HTML, tour steps are 1..n with title and text, each page is in `vite.config.js` and linked from `index.html`.
 
 ## Architecture
 

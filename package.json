@@ -4,12 +4,14 @@
   "description": "Esta colección de páginas HTML está diseñada para ayudar a calcular presupuestos de actividades escolares: campamentos y excursiones.",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "vitest run",
+    "test:watch": "vitest",
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
     "deploy": "gh-pages -d dist",
-    "build-deploy": "vite build && gh-pages -d dist"
+    "build-deploy": "vitest run && vite build && gh-pages -d dist",
+    "prepare": "husky"
   },
   "repository": {
     "type": "git",
@@ -30,6 +32,9 @@
   },
   "devDependencies": {
     "gh-pages": "^6.3.0",
-    "vite": "^8.0.8"
+    "husky": "^9.1.7",
+    "jsdom": "^31.0.1",
+    "vite": "^8.0.8",
+    "vitest": "^5.1.2"
   }
 }

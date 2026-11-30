@@ -1,0 +1,4 @@
+# Antes de cada push se ejecutan los tests (cálculos, PDF, guardado y
+# estructura de la web). Si alguno falla, el push se cancela.
+# Para saltarlo en un caso excepcional: git push --no-verify
+npm test
