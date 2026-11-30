@@ -45,13 +45,18 @@ export function crearPDFCampamento(d, r, fecha, fuentes) {
   ]);
 
   // 1. Lo que paga cada niño
-  const entreNinos = `entre ${plural(d.ninos, "niño", "niños")}`;
+  const entreNinos = `÷ ${plural(d.ninos, "niño", "niños")}`;
+  // Parte del personal: (coste de cada persona − lo que paga) × personas, por grupo.
+  const calculoPersonal = r.grupos
+    .filter((g) => g.personas > 0)
+    .map((g) => `(${euros(r.porNino.estanciaComida)} - ${euros(g.paga)}) × ${g.personas}`)
+    .join(" + ");
   kit.tabla({
     titulo: "Lo que paga cada niño",
     explicacion: "Su estancia y comida, su parte de los gastos comunes y lo que el personal no cubre con su pago.",
     columnas: [
       { titulo: "Concepto", ancho: 48 },
-      { titulo: "Cómo se calcula", secundaria: true },
+      { titulo: "Cálculo", secundaria: true },
       { titulo: "Por niño", ancho: 30, alinear: "right" },
     ],
     filas: [
@@ -69,10 +74,12 @@ export function crearPDFCampamento(d, r, fecha, fuentes) {
       ],
       [
         "Parte del personal",
-        `Lo que el personal no cubre (${euros(r.subvencionPersonal)}) ${entreNinos}`,
+        calculoPersonal
+          ? `${calculoPersonal} = ${euros(r.subvencionPersonal)} ${entreNinos}`
+          : "",
         euros(r.porNino.personal),
       ],
-      ["Margen", "Cantidad fija por niño", euros(r.porNino.margen)],
+      ["Margen", "", euros(r.porNino.margen)],
     ],
     total: ["Precio por niño", "", euros(r.precioPorNino)],
     tonoTotal: "marker",
@@ -85,7 +92,7 @@ export function crearPDFCampamento(d, r, fecha, fuentes) {
     explicacion: "Lo que cuesta el campamento completo, por conceptos.",
     columnas: [
       { titulo: "Concepto", ancho: 48 },
-      { titulo: "Cómo se calcula", secundaria: true },
+      { titulo: "Cálculo", secundaria: true },
       { titulo: "Total", ancho: 30, alinear: "right" },
     ],
     filas: [
@@ -104,7 +111,7 @@ export function crearPDFCampamento(d, r, fecha, fuentes) {
         `Autobús ${euros(d.autobus)} + furgoneta ${euros(d.furgoneta)} + gasolina ${euros(d.gasolina)}`,
         euros(r.conceptos.transporte),
       ],
-      ["Material", "Importe total", euros(r.conceptos.material)],
+      ["Material", "", euros(r.conceptos.material)],
       [
         "Margen",
         `${euros(d.margen)} × ${plural(d.ninos, "niño", "niños")}`,

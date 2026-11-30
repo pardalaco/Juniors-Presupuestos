@@ -16,6 +16,7 @@ export default defineConfig({
         main: resolve(__dirname, "index.html"),
         campamento: resolve(__dirname, "calculadora_campamento.html"),
         excursiones: resolve(__dirname, "calculadora_excursiones.html"),
+        merchandising: resolve(__dirname, "calculadora_merchandising.html"),
       },
     },
   },

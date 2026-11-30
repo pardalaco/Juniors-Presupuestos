@@ -51,16 +51,14 @@ export function crearPDFExcursion(d, r, fecha, fuentes) {
   const filasNino = actividades.map((a) => [
     a.nombre,
     a.modo === "total"
-      ? `${euros(a.precio)} entre ${personas}`
-      : a.modo === "porPersona"
-        ? "Precio por persona"
-        : "Precio por niño",
+      ? `${euros(a.precio)} ÷ ${personas}`
+      : "",
     euros(a.porNino),
   ]);
   if (r.hayPersonal) {
     filasNino.push([
       "Parte del personal",
-      `Lo que corresponde a ${r.personal} de personal (${euros(r.costePorPersona)} × ${r.personal}) menos lo que aportan (${euros(r.aportePersonal)}), ${"entre " + ninos}`,
+      `(${euros(r.costePorPersona)} × ${r.personal} de personal - ${euros(r.aportePersonal)} que aportan) ÷ ${ninos}`,
       euros(r.partePersonal),
     ]);
   }
@@ -71,7 +69,7 @@ export function crearPDFExcursion(d, r, fecha, fuentes) {
       : "Cada niño paga su parte de cada gasto.",
     columnas: [
       { titulo: "Concepto", ancho: 48 },
-      { titulo: "Cómo se calcula", secundaria: true },
+      { titulo: "Cálculo", secundaria: true },
       { titulo: "Por niño", ancho: 30, alinear: "right" },
     ],
     filas: filasNino,
@@ -85,7 +83,7 @@ export function crearPDFExcursion(d, r, fecha, fuentes) {
     explicacion: "Lo que cuesta la excursión completa, gasto por gasto.",
     columnas: [
       { titulo: "Gasto", ancho: 48 },
-      { titulo: "Cómo se calcula", secundaria: true },
+      { titulo: "Cálculo", secundaria: true },
       { titulo: "Total", ancho: 30, alinear: "right" },
     ],
     filas: actividades.map((a) => [
@@ -94,7 +92,7 @@ export function crearPDFExcursion(d, r, fecha, fuentes) {
         ? `${euros(a.precio)} × ${personas}`
         : a.modo === "porNino"
           ? `${euros(a.precio)} × ${ninos}`
-          : "Importe total",
+          : "",
       euros(a.total),
     ]),
     total: ["Total de la excursión", "", euros(r.gastosTotal)],

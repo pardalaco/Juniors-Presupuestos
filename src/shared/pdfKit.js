@@ -302,6 +302,41 @@ export function crearDocumento({ fuentes } = {}) {
     y += 7.5;
   }
 
+  /**
+   * Sección con una lista de frases (viñetas), para avisos y observaciones.
+   * Igual que tabla(): si cabe entera en una página nueva y no en esta, salta.
+   */
+  function lista({ titulo, explicacion, items }) {
+    const lineH = 4.6;
+    const sep = 2.4;
+    font("normal", 10);
+    const bloques = items.map((t) => doc.splitTextToSize(String(t), CW - 6));
+    const altoItem = (l) => l.length * lineH + sep;
+    const altoItems = bloques.reduce((s, l) => s + altoItem(l), 0);
+    const altoSec = titulo ? altoSeccion(explicacion) : 0;
+
+    if (y + altoSec + altoItems > BOTTOM && altoSec + altoItems <= BOTTOM - M) {
+      nuevaPagina();
+    } else {
+      asegurarEspacio(altoSec + (bloques[0] ? altoItem(bloques[0]) : 0));
+    }
+    if (titulo) seccion(titulo, explicacion);
+    y -= 1; // las viñetas van más pegadas al título que una tabla
+
+    bloques.forEach((lineas) => {
+      asegurarEspacio(altoItem(lineas));
+      doc.setFillColor(...C.pen);
+      doc.circle(M + 1.2, y + 2.2, 0.9, "F");
+      font("normal", 10);
+      color(C.ink);
+      doc.text(lineas, M + 5, y + 3.3, {
+        lineHeightFactor: lineH / (10 * 0.3528),
+      });
+      y += altoItem(lineas);
+    });
+    y += 6;
+  }
+
   /** Aclaración pequeña justo debajo de la tabla anterior. */
   function nota(texto) {
     font("italic", 8.5);
@@ -344,5 +379,5 @@ export function crearDocumento({ fuentes } = {}) {
     }
   }
 
-  return { doc, euros, cabecera, resumen, tabla, nota, pies };
+  return { doc, euros, cabecera, resumen, tabla, lista, nota, pies };
 }

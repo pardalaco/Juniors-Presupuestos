@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#ecf0f3" />
+    <title>Merchandising · Presupuestos Juniors</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body data-tour-page="merchandising">
+    <script>
+      try {
+        if (localStorage.getItem("siteTheme") === "dark")
+          document.body.dataset.theme = "dark";
+      } catch (e) {}
+    </script>
+    <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+    <header class="topbar">
+      <div class="container topbar-inner">
+        <div class="topbar-start">
+          <button type="button" id="abrirGuardados" class="btn btn--icon-mobile" aria-haspopup="dialog" aria-controls="guardados">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 6h16M4 12h16M4 18h10" />
+            </svg>
+            <span class="btn-label--collapsible">Guardados</span>
+            <span class="saved-count">0</span>
+          </button>
+          <a class="brand" href="index.html">
+            <svg class="brand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 11.5 12 5l8 6.5M6.5 10v9h11v-9" />
+            </svg>
+            <span class="brand-text">Presupuestos Juniors</span>
+          </a>
+        </div>
+        <div class="topbar-actions">
+          <button id="tourButton" class="btn btn--icon-mobile" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M9.6 9.3a2.5 2.5 0 1 1 3.4 2.4c-.6.3-1 .8-1 1.5v.5" />
+              <circle cx="12" cy="17" r="0.6" fill="currentColor" />
+            </svg>
+            <span class="btn-label--collapsible">Ver guía</span>
+          </button>
+          <button id="themeToggle" class="btn btn--icon-mobile" type="button">
+            <svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+              <circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2" />
+              <path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor" />
+            </svg>
+            <span class="btn-label--collapsible">Modo oscuro</span>
+          </button>
+          <button id="generatePDF" class="btn btn--primary" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 4v11M7 10l5 5 5-5M5 20h14" />
+            </svg>
+            <span><span class="btn-label--collapsible">Descargar </span><span class="pdf-short">PDF</span></span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <dialog class="drawer" id="guardados" aria-labelledby="t-guardados">
+      <div class="drawer-inner">
+        <div class="drawer-head">
+          <h2 class="drawer-title" id="t-guardados">Presupuestos guardados</h2>
+          <button type="button" class="btn drawer-close" aria-label="Cerrar">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <path d="M6 6l12 12M18 6 6 18" />
+            </svg>
+          </button>
+        </div>
+        <p class="saved-note">
+          Se guardan solo en este navegador y dispositivo. Si borras los datos
+          del navegador, se pierden.
+        </p>
+        <p class="saved-empty">
+          Aún no has guardado ningún presupuesto. Cuando tengas uno, pulsa
+          «Guardar presupuesto» debajo del resultado.
+        </p>
+        <ul class="saved-list"></ul>
+      </div>
+    </dialog>
+
+    <main id="contenido" class="container">
+      <div class="page-intro">
+        <h1>Merchandising</h1>
+        <p>
+          Calcula cuánto cuesta el pedido, cuánto se ingresa vendiéndolo y el
+          beneficio que queda.
+        </p>
+      </div>
+
+      <div class="calc-layout">
+        <div class="calc-main">
+          <section class="sheet" aria-labelledby="t-general"
+            data-tour="1" data-tour-title="Datos generales"
+            data-tour-text="Ponle nombre al pedido; así lo reconocerás al guardarlo y en el PDF.">
+            <h2 class="sheet-title" id="t-general">Datos generales</h2>
+            <div class="sheet-body fields">
+              <div class="field field--wide">
+                <label for="nombreMerchandising">Nombre del pedido</label>
+                <input
+                  type="text"
+                  id="nombreMerchandising"
+                  placeholder="Ej.: Camisetas de verano 2026"
+                  autocomplete="off"
+                />
+              </div>
+            </div>
+          </section>
+
+          <section class="sheet" aria-labelledby="t-articulos"
+            data-tour="2" data-tour-title="Artículos"
+            data-tour-text="Añade cada artículo: cuántos pedís, cuánto os cuesta cada uno, a qué precio lo vendéis a niños y a colaboradores y cuántos se han vendido (o pensáis vender).">
+            <h2 class="sheet-title" id="t-articulos">Artículos</h2>
+            <p class="sheet-note">
+              Un bloque por cada cosa que encargáis: camisetas, sudaderas,
+              gorras…
+            </p>
+            <div class="sheet-body">
+              <ol class="article-list" id="listaArticulos"></ol>
+              <div class="activity-actions">
+                <button class="btn btn--add" type="button" id="anadirArticulo">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                    <path d="M12 5v14M5 12h14" />
+                  </svg>
+                  Añadir artículo
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <section class="sheet" aria-labelledby="t-gastos"
+            data-tour="3" data-tour-title="Otros gastos"
+            data-tour-text="Lo que se paga una vez por todo el pedido y no depende de cada artículo, como el envío o el diseño. Añade uno por cada gasto.">
+            <h2 class="sheet-title" id="t-gastos">Otros gastos del pedido</h2>
+            <p class="sheet-note">
+              Lo que se paga una vez por todo el pedido: envío, diseño,
+              plancha…
+            </p>
+            <div class="sheet-body">
+              <ul class="expense-list" id="listaGastos"></ul>
+              <div class="activity-actions">
+                <button class="btn btn--add" type="button" id="anadirGasto">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                    <path d="M12 5v14M5 12h14" />
+                  </svg>
+                  Añadir gasto
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <section class="sheet" aria-labelledby="t-desglose">
+            <h2 class="sheet-title" id="t-desglose">Desglose por artículo</h2>
+            <p class="sheet-note">
+              Lo que cuesta, lo que se ingresa y lo que se gana con cada uno.
+            </p>
+            <div class="sheet-body table-scroll">
+              <table class="summary-table summary-table--with-total summary-table--numeric">
+                <thead>
+                  <tr>
+                    <th scope="col">Artículo</th>
+                    <th scope="col">Vendidas</th>
+                    <th scope="col">Coste</th>
+                    <th scope="col">Ingresos</th>
+                    <th scope="col">Beneficio</th>
+                  </tr>
+                </thead>
+                <tbody id="summaryBody"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+
+        <aside class="tally" id="cuenta" aria-labelledby="t-cuenta"
+          data-tour="4" data-tour-title="El resultado"
+          data-tour-text="Aquí ves el beneficio y de dónde sale; se actualiza solo. Cuando lo tengas, guárdalo para recuperarlo otro día o pulsa «Descargar PDF». Para repetir esta guía, pulsa «Ver guía» (el botón con «?») arriba.">
+          <h2 class="tally-label" id="t-cuenta">Beneficio</h2>
+          <div class="tally-price">
+            <span class="marker" id="beneficio" data-live-price aria-live="polite">0 €</span>
+          </div>
+          <p class="tally-hint" id="margenTexto">Se actualiza al cambiar cualquier dato.</p>
+
+          <div class="tally-group">
+            <h3 class="tally-group-title">De dónde sale</h3>
+            <dl class="ledger">
+              <div><dt>Ingresos por ventas</dt><dd id="ingresos">0 €</dd></div>
+              <div><dt>Coste del pedido</dt><dd id="costePedido">0 €</dd></div>
+              <div><dt>Otros gastos</dt><dd id="otrosGastosRes">0 €</dd></div>
+              <div class="ledger-total"><dt>Beneficio</dt><dd id="beneficioLedger">0 €</dd></div>
+            </dl>
+          </div>
+
+          <div class="tally-group">
+            <h3 class="tally-group-title">Unidades</h3>
+            <dl class="ledger">
+              <div><dt>Pedidas</dt><dd id="unidadesPedidas">0</dd></div>
+              <div><dt>Vendidas</dt><dd id="unidadesVendidas">0</dd></div>
+              <div><dt>Sin vender</dt><dd id="sinVender">0</dd></div>
+              <div><dt>Dinero en lo que queda sin vender<small>Lo que costaron</small></dt><dd id="costeSinVender">0 €</dd></div>
+              <div><dt>Beneficio si se venden las que quedan<small>A precio de niño</small></dt><dd id="beneficioMax">0 €</dd></div>
+            </dl>
+          </div>
+
+          <div class="grand-total">
+            <div class="grand-total-label">Lo que hay que pagar por el pedido</div>
+            <div class="grand-total-value" id="costeTotal">0 €</div>
+          </div>
+          <div class="save-actions">
+            <button type="button" class="btn btn--primary btn--block" id="guardarPresupuesto">
+              Guardar presupuesto
+            </button>
+            <button type="button" class="btn btn--link" id="guardarComoNuevo" hidden>
+              Guardar como uno nuevo
+            </button>
+            <p class="save-status" id="estadoGuardado" role="status" aria-live="polite"></p>
+          </div>
+        </aside>
+      </div>
+    </main>
+
+    <div class="price-bar">
+      <div>
+        <span class="price-bar-label">Beneficio</span>
+        <span class="price-bar-value" data-mirror="beneficio">0 €</span>
+      </div>
+      <a href="#cuenta">Ver desglose</a>
+    </div>
+
+    <footer class="site-footer">
+      <div class="container">
+        © 2026 Daniel Rovira Martínez. Distribuido bajo la licencia Apache 2.0.
+      </div>
+    </footer>
+
+    <script type="module" src="./src/merchandising/generateMerchandisingPDF.js"></script>
+    <script type="module" src="./src/merchandising/calculaMerchandising.js"></script>
+    <script type="module" src="./src/shared/ui.js"></script>
+    <script type="module" src="./src/shared/tutorial.js"></script>
+  </body>
+</html>

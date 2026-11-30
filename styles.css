@@ -606,6 +606,109 @@ select {
   }
 }
 
+/* Merchandising: una tarjeta por artículo */
+.article-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.article {
+  padding: 16px;
+  background: var(--sheet-alt);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sheet);
+}
+
+.article-head {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.75rem;
+}
+.article-name-field {
+  flex: 1;
+}
+.article-name-field label {
+  font-family: var(--font-display);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  font-stretch: 88%;
+  color: var(--ink);
+}
+
+.article-fields {
+  margin-top: 1rem;
+}
+
+.article-sales {
+  margin-top: 1rem;
+  grid-template-columns: minmax(0, 1fr) 8.5rem 6.5rem;
+}
+@media (max-width: 560px) {
+  .article-sales {
+    grid-template-columns: minmax(0, 1fr) 6.75rem 5.25rem;
+  }
+}
+
+.article-summary {
+  margin-top: 0.75rem;
+  font-size: 0.875rem;
+  color: var(--ink-soft);
+}
+.article-summary:empty {
+  display: none;
+}
+
+.article-warning {
+  margin-top: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--red-pen);
+}
+
+.field-hint {
+  margin-top: 0.75rem;
+}
+
+/* Merchandising: otros gastos (concepto + importe) */
+.expense-list {
+  list-style: none;
+}
+
+.expense {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 9rem auto;
+  align-items: end;
+  gap: 0.75rem;
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--line);
+}
+.expense:first-child {
+  border-top: none;
+  padding-top: 0;
+}
+.expense-amount input {
+  text-align: right;
+}
+
+@media (max-width: 560px) {
+  .expense {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .expense > .field:first-child {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Cifras negativas (pérdidas) */
+.marker.is-negative {
+  --marker: #ffd3cc;
+}
+.summary-table td.is-negative {
+  color: var(--red-pen);
+}
+
 /* Tabla de desglose */
 .table-scroll {
   overflow-x: auto;
@@ -644,6 +747,17 @@ select {
 
 .summary-table td:nth-child(2) {
   color: var(--ink-soft);
+}
+
+/* Tablas de cifras: todas las columnas menos la primera, a la derecha. */
+.summary-table--numeric th:not(:first-child),
+.summary-table--numeric td:not(:first-child) {
+  text-align: right;
+  white-space: nowrap;
+}
+.summary-table--numeric th:not(:last-child),
+.summary-table--numeric td:not(:last-child) {
+  padding-right: 1rem;
 }
 
 .summary-table--with-total tbody tr:last-child td {

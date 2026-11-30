@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-Static multi-page web app (Spanish UI) for calculating budgets of youth-group activities: **excursiones** (day trips) and **campamentos** (camps), each with PDF export via `jspdf`. No backend, no framework, no tests, no linter. All UI text, identifiers and comments are in Spanish — keep it that way.
+Static multi-page web app (Spanish UI) for calculating budgets of youth-group activities: **excursiones** (day trips), **campamentos** (camps) and **merchandising** (ordering and selling T-shirts etc.), each with PDF export via `jspdf`. No backend, no framework, no tests, no linter. All UI text, identifiers and comments are in Spanish — keep it that way.
 
 ## Commands
 
@@ -17,14 +17,15 @@ The pages import `jspdf` as a bare module specifier, so they must be served thro
 
 ## Architecture
 
-- Three HTML entry points at the repo root: `index.html` (landing), `calculadora_excursiones.html`, `calculadora_campamento.html`. **Adding a new page requires registering it in `build.rollupOptions.input` in [vite.config.js](vite.config.js)**, otherwise it won't be in the build. `base` is `/Juniors-Presupuestos/` for GitHub Pages.
-- Each calculator folder in `src/` (`campamento/`, `excursiones/`) has the same split:
+- Four HTML entry points at the repo root: `index.html` (landing), `calculadora_excursiones.html`, `calculadora_campamento.html`, `calculadora_merchandising.html`. **Adding a new page requires registering it in `build.rollupOptions.input` in [vite.config.js](vite.config.js)**, otherwise it won't be in the build. `base` is `/Juniors-Presupuestos/` for GitHub Pages.
+- Each calculator folder in `src/` (`campamento/`, `excursiones/`, `merchandising/`) has the same split:
   - `modelo*.js` — **single source of truth for the math**. `leerDatos*()` reads the form (empty → 0); `calcular*(datos)` is pure and returns every number. Both the page and the PDF use it, so they always agree. Change formulas here only.
   - `calcula*.js` — page script: calls the model on `change` and writes results into DOM elements by `id`.
   - `pdf*.js` — pure PDF content builder (`crearPDF*(datos, resultado, fecha, fuentes)`), no DOM access, so it can be run in Node.
   - `generate*PDF.js` — binds `#generatePDF`: reads the form, runs the model, loads fonts, builds and saves.
-  Excursiones keeps its activities array in `calculaExcursiones.js` and exposes it as `window.activities` for the PDF button.
-- [src/shared/pdfKit.js](src/shared/pdfKit.js) holds the shared PDF layout (header, key-figure cards, sections with tables that keep together across pages, footer/page numbers, `euros()` formatter that always groups thousands). [src/shared/pdfFonts.js](src/shared/pdfFonts.js) loads the Atkinson Hyperlegible TTFs in [src/assets/fonts/](src/assets/fonts/) (OFL) to embed in the PDF; without them it falls back to Helvetica, whose `€` some viewers render overlapping the next character.
+  Excursiones and merchandising keep their editable lists in the page script and expose them for the PDF button (`window.activities`; `window.articulos` and `window.gastos`). Merchandising renders one card per article and uses event delegation on `#listaArticulos` (`data-field` / `data-action`) instead of inline handlers.
+- [src/shared/pdfKit.js](src/shared/pdfKit.js) holds the shared PDF layout (header, key-figure cards, `tabla()` and bulleted `lista()` sections that keep together across pages, footer/page numbers, `euros()` formatter that always groups thousands). [src/shared/pdfFonts.js](src/shared/pdfFonts.js) loads the Atkinson Hyperlegible TTFs in [src/assets/fonts/](src/assets/fonts/) (OFL) to embed in the PDF; without them it falls back to Helvetica, whose `€` some viewers render overlapping the next character.
+- PDF tables have a "Cálculo" column: it must show the actual operation with the real figures (e.g. `750 € ÷ 35 niños`, `100 × 8 € a niños`), never a generic description; leave it empty for fixed amounts.
 - To preview a PDF without a browser: copy `src/` to a temp dir with a `{"type":"module"}` package.json (the repo is `"type": "commonjs"`), call `crearPDF*` from a Node script, `doc.output("arraybuffer")` to a file, and render it with `sips -s format png file.pdf --out file.png` (first page only; use `doc.deletePage(1)` to see page 2).
 - Because the scripts are modules, anything called from inline HTML handlers must be attached to `window` explicitly: campamento uses `onchange="calculate()"` on its inputs (hence `window.calculate`); excursiones renders activity rows with inline `onchange`/`onclick` calling `window.updateActivity` / `window.removeActivity`.
 - `calculaCampamento.js` references `themeToggle` without declaring it — it relies on the browser's implicit global for the element with `id="themeToggle"`.
@@ -40,3 +41,4 @@ The pages import `jspdf` as a bare module specifier, so they must be served thro
 
 - **Excursiones**: each activity has `mode` `total` | `porPersona` (× all people) | `porNino` (× children). Price per child = `max(0, gastosTotal − aportePersonal) / ninos`, where `aportePersonal` is what staff (educadores, preeducadores, otros) pay.
 - **Campamento**: when `tipoCoste` is `noche`, lodging is charged for `dias − 1` nights while food is charged for all `dias`. Staff cost the same as a child; the difference between that and what each staff role pays is spread across the children, plus transport/material per child and a per-child `margen`.
+- **Merchandising**: per article, `costePedido = pedidas × coste`, `ingresos = vendidasNinos × precioNinos + vendidasColab × precioColab`; overall `beneficio = ingresos − costePedido − otrosGastos`, where `otrosGastos` is the sum of the `gastos` list (`{nombre, importe}`: shipping, design…). `normalizarGastos()` also accepts the old saved format (a single `otrosGastos` number). "Ganancia por unidad" is `precio − coste` and its % is over cost; `margenVentas` is `beneficio / ingresos`. `minimoVender` uses the article's average selling price (child price if nothing sold yet). `beneficioSiSeVendenTodas` assumes the unsold units go at the child price.

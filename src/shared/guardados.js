@@ -7,7 +7,8 @@
 //   nombrePorDefecto   p. ej. "Campamento", si no se ha puesto nombre
 //   leer()             devuelve los datos del formulario (objeto JSON)
 //   escribir(datos)    rellena el formulario con esos datos y recalcula
-//   resumen()          { precioPorNino, total } para mostrar en la lista
+//   resumen()          { precioPorNino, total } o { texto } para mostrar en la lista
+//   tipo también puede ser "merchandising"
 //
 // HTML necesario:
 //   #guardados         <dialog> lateral (izquierda) con .saved-list,
@@ -114,8 +115,9 @@ export function registrarGuardado({
       nombre.textContent = p.nombre;
       const meta = document.createElement("span");
       meta.className = "saved-meta";
+      // resumen.texto (si lo da la calculadora) o, por defecto, el precio por niño.
       meta.textContent =
-        `${euros(p.resumen?.precioPorNino)} por niño · ` +
+        `${p.resumen?.texto ?? `${euros(p.resumen?.precioPorNino)} por niño`} · ` +
         `guardado el ${fechaHora(p.actualizado)}` +
         (p.id === actualId ? " · abierto ahora" : "");
       info.append(nombre, meta);
