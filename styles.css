@@ -706,6 +706,21 @@ select {
   white-space: nowrap;
 }
 
+.ledger dt small {
+  display: block;
+  margin-top: 0.125rem;
+  font-size: 0.8125rem;
+  color: var(--ink-faint);
+}
+
+.ledger > .ledger-total {
+  border-top: 2px solid var(--ink);
+}
+.ledger-total dt {
+  color: var(--ink);
+  font-weight: 700;
+}
+
 .grand-total {
   margin-top: 1.5rem;
   padding: 1rem;

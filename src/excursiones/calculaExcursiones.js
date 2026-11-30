@@ -63,6 +63,76 @@ function renderActivities() {
   });
 }
 
+// Desglose del precio por niño (mismo criterio que el PDF):
+// cada gasto se pasa a "lo que toca por persona" y el personal se reparte
+// entre los niños: (coste por persona × personal − aporte) / niños.
+// La suma de las filas es igual a (gastos − aporte) / niños.
+function renderDesgloseNino({
+  ninos,
+  totalPersonas,
+  personal,
+  aportePersonal,
+  costePorNino,
+}) {
+  const filas = [];
+  let costePorPersona = 0;
+
+  activities.forEach((activity) => {
+    const nombre = activity.name || "Nueva actividad";
+    let valor = 0;
+    let calculo = "";
+
+    if (activity.mode === "total") {
+      valor = totalPersonas > 0 ? activity.price / totalPersonas : 0;
+      costePorPersona += valor;
+      calculo = `${activity.price}€ / ${totalPersonas} personas`;
+    } else if (activity.mode === "porPersona") {
+      valor = activity.price;
+      costePorPersona += valor;
+      calculo = "Por persona";
+    } else if (activity.mode === "porNino") {
+      valor = activity.price;
+      calculo = "Por niño";
+    }
+
+    filas.push({ nombre, calculo, valor });
+  });
+
+  if (personal > 0 || aportePersonal > 0) {
+    const costePersonal =
+      ninos > 0 ? (costePorPersona * personal - aportePersonal) / ninos : 0;
+    const cpp = Math.round(costePorPersona * 100) / 100;
+    filas.push({
+      nombre: "Parte del personal",
+      calculo: `(${cpp}€ × ${personal} personal − ${Math.round(aportePersonal * 100) / 100}€ aporte) / ${ninos} niños`,
+      valor: costePersonal,
+    });
+  }
+
+  const dl = document.getElementById("desgloseNino");
+  if (!dl) return;
+  dl.innerHTML = "";
+
+  const addRow = (nombre, calculo, valor, className) => {
+    const row = document.createElement("div");
+    if (className) row.className = className;
+    const dt = document.createElement("dt");
+    dt.textContent = nombre;
+    if (calculo) {
+      const small = document.createElement("small");
+      small.textContent = calculo;
+      dt.appendChild(small);
+    }
+    const dd = document.createElement("dd");
+    dd.textContent = valor;
+    row.append(dt, dd);
+    dl.appendChild(row);
+  };
+
+  filas.forEach((f) => addRow(f.nombre, f.calculo, formatCurrency(f.valor)));
+  addRow("Total por niño", "", formatCurrency(costePorNino), "ledger-total");
+}
+
 function calculate() {
   const ninos = parseInt(document.getElementById("ninos").value) || 0;
   const educadores = parseInt(document.getElementById("educadores").value) || 0;
@@ -104,6 +174,14 @@ function calculate() {
   document.getElementById("precioPorNino").textContent =
     formatCurrency(costePorNino);
   document.getElementById("totalPersonas").textContent = totalPersonas;
+
+  renderDesgloseNino({
+    ninos,
+    totalPersonas,
+    personal: educadores + preeducadores + otros,
+    aportePersonal,
+    costePorNino,
+  });
 
   const filas = document.querySelectorAll("#activityBody tr");
 

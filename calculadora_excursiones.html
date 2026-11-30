@@ -149,17 +149,28 @@
           <div class="tally-price">
             <span class="marker" id="precioPorNino" data-live-price aria-live="polite">0€</span>
           </div>
-          <p class="tally-hint">Gastos menos lo que aporta el personal, dividido entre los niños.</p>
+          <p class="tally-hint">Se actualiza al cambiar cualquier dato.</p>
 
           <div class="tally-group">
             <h3 class="tally-group-title">De dónde sale</h3>
+            <!-- Filas generadas en calculaExcursiones.js (renderDesgloseNino) -->
+            <dl class="ledger" id="desgloseNino"></dl>
+          </div>
+
+          <div class="tally-group">
+            <h3 class="tally-group-title">Otros datos</h3>
             <dl class="ledger">
-              <div><dt>Gastos y actividades</dt><dd id="gastosTotal">0€</dd></div>
               <div><dt>Aporte del personal</dt><dd id="aportePersonal">0€</dd></div>
               <div><dt>Personas en total</dt><dd id="totalPersonas">0</dd></div>
             </dl>
-            <!-- Igual a "Gastos y actividades"; lo lee el PDF. -->
-            <span id="totalGrupo" hidden>0€</span>
+            <!-- Mismo valor que #totalGrupo; lo escribe calculaExcursiones.js. -->
+            <span id="gastosTotal" hidden>0€</span>
+          </div>
+
+          <div class="grand-total">
+            <div class="grand-total-label">Presupuesto total de la excursión</div>
+            <!-- Suma de gastos y actividades; también lo lee el PDF. -->
+            <div class="grand-total-value" id="totalGrupo">0€</div>
           </div>
         </aside>
       </div>
