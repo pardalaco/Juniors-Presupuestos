@@ -159,6 +159,16 @@ function calculate() {
         <td style="text-align: right;" id="${item.id}">${item.total}€</td>
       </tr>`;
   });
+
+  // Fila final: coste total del campamento (suma de todos los conceptos)
+  const costeTotalCampamento =
+    Math.round(summary.reduce((sum, item) => sum + item.total, 0) * 100) / 100;
+  html += `<tr>
+      <td>Total del campamento</td>
+      <td></td>
+      <td style="text-align: right;" id="costeTotalCampamento">${costeTotalCampamento}€</td>
+    </tr>`;
+
   document.getElementById("summaryBody").innerHTML = html;
 }
 
