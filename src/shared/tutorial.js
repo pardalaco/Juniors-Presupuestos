@@ -3,8 +3,7 @@
 // Los pasos se declaran en el HTML:
 //   <body data-tour-page="campamento">
 //   <section data-tour="1" data-tour-title="…" data-tour-text="…">
-//   data-tour-place="left" coloca la tarjeta a la izquierda (en escritorio)
-//   para no tapar un elemento de la columna derecha.
+// La tarjeta va siempre centrada abajo, en el mismo sitio en todos los pasos.
 // Se muestra sola la primera vez que se entra en cada calculadora
 // (localStorage "tutorialVisto:<página>") y se puede relanzar con #tourButton.
 
@@ -29,6 +28,9 @@ function setupTour() {
   card.setAttribute("aria-labelledby", "tour-title");
   card.setAttribute("aria-describedby", "tour-text");
   card.innerHTML = `
+    <div class="tour-progress" aria-hidden="true">
+      ${steps.map(() => "<span></span>").join("")}
+    </div>
     <p class="tour-count" id="tour-count"></p>
     <h2 class="tour-title" id="tour-title"></h2>
     <p class="tour-text" id="tour-text"></p>
@@ -55,12 +57,14 @@ function setupTour() {
     current = steps[n];
     current.classList.add("tour-target");
 
-    $("#tour-count").textContent = `${n + 1} de ${steps.length}`;
+    $("#tour-count").textContent = `Paso ${n + 1} de ${steps.length}`;
+    card
+      .querySelectorAll(".tour-progress span")
+      .forEach((s, i) => s.classList.toggle("is-done", i <= n));
     $("#tour-title").textContent = current.dataset.tourTitle || "";
     $("#tour-text").textContent = current.dataset.tourText || "";
     prevBtn.hidden = n === 0;
     nextBtn.textContent = n === steps.length - 1 ? "Entendido" : "Siguiente";
-    card.classList.toggle("tour-card--left", current.dataset.tourPlace === "left");
 
     current.scrollIntoView({
       block: "start",

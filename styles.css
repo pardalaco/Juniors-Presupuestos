@@ -824,54 +824,68 @@ select {
     0 0 0 100vmax rgba(8, 12, 28, 0.6);
 }
 
+/* Siempre centrada abajo: el mismo sitio en todos los pasos. */
 .tour-card {
   position: fixed;
   z-index: 52;
-  right: 24px;
-  bottom: 24px;
-  width: min(400px, calc(100% - 32px));
-  padding: 20px;
+  left: 50%;
+  bottom: calc(24px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  width: min(600px, calc(100% - 32px));
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
+  padding: 28px 32px;
   background: var(--sheet);
   color: var(--ink);
   border: 2px solid var(--ink);
   border-radius: var(--r-sheet);
-  box-shadow: 0 16px 40px rgba(8, 12, 28, 0.35);
+  box-shadow: 0 20px 48px rgba(8, 12, 28, 0.4);
 }
 
-.tour-card--left {
-  right: auto;
-  left: 24px;
-}
-
-@media (max-width: 900px) {
-  .tour-card,
-  .tour-card--left {
-    left: 16px;
-    right: 16px;
+@media (max-width: 560px) {
+  .tour-card {
     bottom: calc(16px + env(safe-area-inset-bottom));
-    width: auto;
+    padding: 22px 20px;
   }
 }
 
+.tour-progress {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 1rem;
+}
+.tour-progress span {
+  flex: 1;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--line);
+}
+.tour-progress span.is-done {
+  background: var(--pen);
+}
+
 .tour-count {
-  font-size: 0.8125rem;
+  font-size: 0.9375rem;
   font-weight: 600;
   color: var(--ink-faint);
   font-variant-numeric: tabular-nums;
 }
 
 .tour-title {
-  margin-top: 0.125rem;
+  margin-top: 0.25rem;
   font-family: var(--font-display);
-  font-size: 1.5rem;
+  font-size: clamp(1.75rem, 4vw, 2.25rem);
   font-weight: 800;
-  font-stretch: 85%;
-  line-height: 1.1;
+  font-stretch: 82%;
+  line-height: 1.05;
 }
 
 .tour-text {
-  margin-top: 0.5rem;
+  margin-top: 0.75rem;
+  font-size: 1.125rem;
+  line-height: 1.55;
   color: var(--ink-soft);
+  max-width: 52ch;
 }
 
 .tour-actions {
@@ -879,8 +893,17 @@ select {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.5rem;
-  margin-top: 1.25rem;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+
+.tour-actions .btn {
+  min-height: 48px;
+  padding-inline: 1.25rem;
+  font-size: 1rem;
+}
+.tour-actions .tour-skip {
+  padding-inline: 0;
 }
 
 .tour-nav {
