@@ -1,3 +1,5 @@
+import { calcularExcursion, leerDatosExcursion } from "./modeloExcursion.js";
+
 // Se empieza con una fila vacía para que se vea dónde añadir los gastos.
 const activities = [{ name: "", price: 0, mode: "total" }];
 
@@ -52,52 +54,29 @@ function renderActivities() {
   });
 }
 
-// Desglose del precio por niño (mismo criterio que el PDF):
-// cada gasto se pasa a "lo que toca por persona" y el personal se reparte
-// entre los niños: (coste por persona × personal − aporte) / niños.
-// La suma de las filas es igual a (gastos − aporte) / niños.
-function renderDesgloseNino({
-  ninos,
-  totalPersonas,
-  personal,
-  aportePersonal,
-  costePorNino,
-}) {
-  const filas = [];
-  let costePorPersona = 0;
+// "De dónde sale": cada gasto pasado a lo que toca por niño, más la parte
+// del personal. Las filas suman el precio por niño (mismo criterio que el PDF).
+function renderDesgloseNino(d, r) {
+  const filas = r.actividades.map((a) => ({
+    nombre: a.nombre,
+    calculo:
+      a.modo === "total"
+        ? r.totalPersonas > 0
+          ? `${a.precio}€ / ${r.totalPersonas} personas`
+          : "Importe total entre todas las personas"
+        : a.modo === "porPersona"
+          ? "Por persona"
+          : "Por niño",
+    valor: a.porNino,
+  }));
 
-  activities.forEach((activity) => {
-    const nombre = activity.name || "Nueva actividad";
-    let valor = 0;
-    let calculo = "";
-
-    if (activity.mode === "total") {
-      valor = totalPersonas > 0 ? activity.price / totalPersonas : 0;
-      costePorPersona += valor;
-      calculo =
-        totalPersonas > 0
-          ? `${activity.price}€ / ${totalPersonas} personas`
-          : "Importe total entre todas las personas";
-    } else if (activity.mode === "porPersona") {
-      valor = activity.price;
-      costePorPersona += valor;
-      calculo = "Por persona";
-    } else if (activity.mode === "porNino") {
-      valor = activity.price;
-      calculo = "Por niño";
-    }
-
-    filas.push({ nombre, calculo, valor });
-  });
-
-  if (personal > 0 || aportePersonal > 0) {
-    const costePersonal =
-      ninos > 0 ? (costePorPersona * personal - aportePersonal) / ninos : 0;
-    const cpp = Math.round(costePorPersona * 100) / 100;
+  if (r.hayPersonal) {
+    const cpp = Math.round(r.costePorPersona * 100) / 100;
+    const aporte = Math.round(r.aportePersonal * 100) / 100;
     filas.push({
       nombre: "Parte del personal",
-      calculo: `(${cpp}€ × ${personal} personal − ${Math.round(aportePersonal * 100) / 100}€ aporte) / ${ninos} niños`,
-      valor: costePersonal,
+      calculo: `(${cpp}€ × ${r.personal} personal − ${aporte}€ aporte) / ${d.ninos} niños`,
+      valor: r.partePersonal,
     });
   }
 
@@ -122,120 +101,64 @@ function renderDesgloseNino({
   };
 
   filas.forEach((f) => addRow(f.nombre, f.calculo, formatCurrency(f.valor)));
-  addRow("Total por niño", "", formatCurrency(costePorNino), "ledger-total");
+  addRow(
+    "Total por niño",
+    "",
+    formatCurrency(r.precioPorNino),
+    "ledger-total",
+  );
+}
+
+function renderResumen(d, r) {
+  const summaryBody = document.getElementById("summaryBody");
+  summaryBody.innerHTML = "";
+
+  const addRow = (nombre, calculo, total) => {
+    const row = document.createElement("tr");
+    const tdNombre = document.createElement("td");
+    tdNombre.textContent = nombre;
+    const tdCalculo = document.createElement("td");
+    tdCalculo.style.textAlign = "right";
+    tdCalculo.textContent = calculo;
+    const tdTotal = document.createElement("td");
+    tdTotal.style.textAlign = "right";
+    tdTotal.textContent = formatCurrency(total);
+    row.append(tdNombre, tdCalculo, tdTotal);
+    summaryBody.appendChild(row);
+  };
+
+  r.actividades.forEach((a) => {
+    const calculo =
+      a.modo === "porPersona"
+        ? `${a.precio}€ x ${r.totalPersonas}p`
+        : a.modo === "porNino"
+          ? `${a.precio}€ x ${d.ninos}n`
+          : "";
+    addRow(a.nombre, calculo, a.total);
+  });
+  addRow("Total", "", r.gastosTotal);
 }
 
 function calculate() {
-  const ninos = parseInt(document.getElementById("ninos").value) || 0;
-  const educadores = parseInt(document.getElementById("educadores").value) || 0;
-  const preeducadores =
-    parseInt(document.getElementById("preeducadores").value) || 0;
-  const otros = parseInt(document.getElementById("otros").value) || 0;
+  const d = leerDatosExcursion(activities);
+  const r = calcularExcursion(d);
 
-  const pagoEducadores =
-    parseFloat(document.getElementById("pagoEducadores").value) || 0;
-  const pagoPreeducadores =
-    parseFloat(document.getElementById("pagoPreeducadores").value) || 0;
-  const pagoOtros = parseFloat(document.getElementById("pagoOtros").value) || 0;
-  const pagoEducadoresTotal = pagoEducadores * educadores;
-  const pagoPreeducadoresTotal = pagoPreeducadores * preeducadores;
-  const pagoOtrosTotal = pagoOtros * otros;
-  const totalPersonas = ninos + educadores + preeducadores + otros;
+  document.getElementById("gastosTotal").textContent = formatCurrency(
+    r.gastosTotal,
+  );
+  document.getElementById("aportePersonal").textContent = formatCurrency(
+    r.aportePersonal,
+  );
+  document.getElementById("totalGrupo").textContent = formatCurrency(
+    r.gastosTotal,
+  );
+  document.getElementById("precioPorNino").textContent = formatCurrency(
+    r.precioPorNino,
+  );
+  document.getElementById("totalPersonas").textContent = r.totalPersonas;
 
-  const gastosTotal = activities.reduce((sum, activity) => {
-    let base = activity.price;
-    if (activity.mode === "porPersona") {
-      base = activity.price * totalPersonas;
-    } else if (activity.mode === "porNino") {
-      base = activity.price * ninos;
-    }
-    return sum + base;
-  }, 0);
-  const aportePersonal =
-    pagoEducadoresTotal + pagoPreeducadoresTotal + pagoOtrosTotal;
-  const totalGrupo = gastosTotal;
-  const costePorNino =
-    ninos > 0 ? Math.max(0, totalGrupo - aportePersonal) / ninos : 0;
-
-  document.getElementById("gastosTotal").textContent =
-    formatCurrency(gastosTotal);
-  document.getElementById("aportePersonal").textContent =
-    formatCurrency(aportePersonal);
-  document.getElementById("totalGrupo").textContent =
-    formatCurrency(totalGrupo);
-  document.getElementById("precioPorNino").textContent =
-    formatCurrency(costePorNino);
-  document.getElementById("totalPersonas").textContent = totalPersonas;
-
-  renderDesgloseNino({
-    ninos,
-    totalPersonas,
-    personal: educadores + preeducadores + otros,
-    aportePersonal,
-    costePorNino,
-  });
-
-  const filas = document.querySelectorAll("#activityBody tr");
-
-  const summary = [];
-
-  filas.forEach((fila) => {
-    const inputName = fila.querySelector('input[type="text"]');
-    const inputPrice = fila.querySelector('input[type="number"]');
-    const selectMode = fila.querySelector("select");
-
-    const price = parseFloat(inputPrice.value) || 0;
-    let total = 0;
-    if (selectMode.value === "total") {
-      total = price;
-    } else if (selectMode.value === "porPersona") {
-      total = price * totalPersonas;
-    } else if (selectMode.value === "porNino") {
-      total = price * ninos;
-    }
-
-    if (inputName && inputPrice && selectMode) {
-      summary.push({
-        name: inputName.value || "Nueva Actividad",
-        price: price,
-        mode: selectMode.value,
-        total: total,
-      });
-    }
-  });
-
-  summary.push({
-    name: "Total",
-    total: gastosTotal,
-  });
-
-  const summaryBody = document.getElementById("summaryBody");
-  summaryBody.innerHTML = "";
-  summary.forEach((item) => {
-    const row = document.createElement("tr");
-
-    if (item.mode === "porPersona") {
-      row.innerHTML = `
-            <td>${item.name}</td>
-            <td style="text-align: right">${item.price}€ x ${totalPersonas}p</td>
-            <td style="text-align: right">${item.total}€</td>
-          `;
-    } else if (item.mode === "porNino") {
-      row.innerHTML = `
-            <td>${item.name}</td>
-            <td style="text-align: right">${item.price}€ x ${ninos}n</td>
-            <td style="text-align: right">${item.total}€</td>
-          `;
-    } else {
-      row.innerHTML = `
-            <td>${item.name}</td>
-            <td style="text-align: right"></td>
-            <td style="text-align: right">${item.total}€</td>
-          `;
-    }
-
-    summaryBody.appendChild(row);
-  });
+  renderDesgloseNino(d, r);
+  renderResumen(d, r);
 }
 
 const themeToggle = document.getElementById("themeToggle");

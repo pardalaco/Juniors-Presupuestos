@@ -1,149 +1,70 @@
-// Los campos empiezan vacíos: un campo vacío cuenta como 0.
-const entero = (id) => parseInt(document.getElementById(id).value) || 0;
-const decimal = (id) => parseFloat(document.getElementById(id).value) || 0;
-// Reparte un importe entre n; sin n (aún no hay niños o días) devuelve 0.
-const entre = (importe, n) => (n > 0 ? importe / n : 0);
+import {
+  calcularCampamento,
+  leerDatosCampamento,
+  redondear,
+} from "./modeloCampamento.js";
+
+const euros = (n) => redondear(n) + "€";
+const setText = (id, texto) => {
+  document.getElementById(id).textContent = texto;
+};
 
 function calculate() {
-  const dias = entero("dias");
-  const ninos = entero("ninos");
-  const educadores = entero("educadores");
-  const preeducadores = entero("preeducadores");
-  const cocina = entero("cocina");
+  const d = leerDatosCampamento();
+  const r = calcularCampamento(d);
 
-  const costeDia = decimal("costeDia");
-  const tipoCoste = document.getElementById("tipoCoste").value;
-  const precioComida = decimal("precioComida");
-  const margen = decimal("margen");
-
-  const autobus = decimal("autobus");
-  const material = decimal("material");
-  const furgoneta = decimal("furgoneta");
-  const gasolina = decimal("gasolina");
-
-  const precioEducador = decimal("precioEducador");
-  const precioPreeducador = decimal("precioPreeducador");
-  const precioCocina = decimal("precioCocina");
-
-  // Ajuste según tipo de coste (día o noche)
-  // Si es por noche, se resta 1 día porque la última noche no tiene coste de estancia
-  const diasEstancia = tipoCoste === "noche" ? Math.max(0, dias - 1) : dias;
-
-  const strDiasNoches = tipoCoste === "noche" ? "noches" : "días";
-
-  document.getElementById("labelCosteDia").textContent =
-    `Coste ${tipoCoste === "noche" ? "noche" : "día"}/persona (€)`;
-
-  const estanciaComidaTotalNiño = costeDia * diasEstancia + precioComida * dias;
-
-  const costoPersonaDia = entre(estanciaComidaTotalNiño, dias);
-
-  const costAutobus = entre(autobus, ninos);
-  const costMaterial = entre(material, ninos);
-  const costFurgoneta = entre(furgoneta + gasolina, ninos);
-
-  // El coste real de cada personal es el mismo que el de un niño (estancia + comida)
-  const costeRealPersonal = costoPersonaDia * dias;
-
-  // Lo que los niños tienen que "subvencionar" es la diferencia entre el coste real y lo que paga el personal
-  const subvencionEducadores =
-    (costeRealPersonal - precioEducador) * educadores;
-  const subvencionPreeducadores =
-    (costeRealPersonal - precioPreeducador) * preeducadores;
-  const subvencionCocina = (costeRealPersonal - precioCocina) * cocina;
-
-  const costoPersonalAsumidoNinos = entre(
-    subvencionEducadores + subvencionPreeducadores + subvencionCocina,
-    ninos,
+  const strDiasNoches = d.tipoCoste === "noche" ? "noches" : "días";
+  setText(
+    "labelCosteDia",
+    `Coste ${d.tipoCoste === "noche" ? "noche" : "día"}/persona (€)`,
   );
 
-  const precioTotal =
-    Math.round(
-      (estanciaComidaTotalNiño +
-        costAutobus +
-        costMaterial +
-        costFurgoneta +
-        costoPersonalAsumidoNinos +
-        margen) *
-        100,
-    ) / 100;
+  // Panel "la cuenta"
+  setText("costoPersonaDia", euros(r.costePersonaDia));
+  setText("estanciaComida", euros(r.porNino.estanciaComida));
+  setText("costAutobus", euros(r.porNino.autobus));
+  setText("costMaterial", euros(r.porNino.material));
+  setText("costFurgoneta", euros(r.porNino.furgoneta));
+  setText("costEducadores", euros(r.porNino.personal));
+  setText("costMargen", euros(r.porNino.margen));
+  setText("totalPersonas", r.totalPersonas);
+  setText("precioTotal", r.precioPorNino + "€");
+  setText(
+    "presupuestoTotal",
+    r.presupuestoTotal.toLocaleString("es-ES") + "€",
+  );
 
-  const totalPersonas = ninos + educadores + preeducadores + cocina;
-
-  document.getElementById("costoPersonaDia").textContent =
-    Math.round(costoPersonaDia * 100) / 100 + "€";
-  document.getElementById("estanciaComida").textContent =
-    Math.round(estanciaComidaTotalNiño * 100) / 100 + "€";
-  document.getElementById("costAutobus").textContent =
-    Math.round(costAutobus * 100) / 100 + "€";
-  document.getElementById("costMaterial").textContent =
-    Math.round(costMaterial * 100) / 100 + "€";
-  document.getElementById("costFurgoneta").textContent =
-    Math.round(costFurgoneta * 100) / 100 + "€";
-  document.getElementById("costEducadores").textContent =
-    Math.round(costoPersonalAsumidoNinos * 100) / 100 + "€";
-  document.getElementById("costMargen").textContent =
-    Math.round(margen * 100) / 100 + "€";
-  document.getElementById("totalPersonas").textContent = totalPersonas;
-  document.getElementById("precioTotal").textContent = precioTotal + "€";
-
-  // Cálculo del presupuesto total del campamento (lo que pagan niños + lo que paga el personal)
-  const totalPagadoNinos = precioTotal * ninos;
-  const totalPagadoEducadores = precioEducador * educadores;
-  const totalPagadoPreeducadores = precioPreeducador * preeducadores;
-  const totalPagadoCocina = precioCocina * cocina;
-
-  const presupuestoTotal =
-    Math.round(
-      (totalPagadoNinos +
-        totalPagadoEducadores +
-        totalPagadoPreeducadores +
-        totalPagadoCocina) *
-        100,
-    ) / 100;
-
-  document.getElementById("presupuestoTotal").textContent =
-    presupuestoTotal.toLocaleString("es-ES") + "€";
-
-  // Cálculo para la tabla resumen (qué porcentaje del coste real de cada grupo cubren ellos mismos)
-  const costeRealPersonalTotal = costoPersonaDia * diasEstancia;
-  const porcPagaEducador = (precioEducador / costeRealPersonalTotal) * 100;
-  const porcPagaPreeducador =
-    (precioPreeducador / costeRealPersonalTotal) * 100;
-  const porcPagaCocina = (precioCocina / costeRealPersonalTotal) * 100;
-
-  const estanciaTotal = costeDia * diasEstancia * totalPersonas;
-  const comidaTotal = precioComida * dias * totalPersonas;
-
+  // Tabla "Desglose del presupuesto"
+  const c = r.conceptos;
   const summary = [
     {
       concepto: "Estancia Total",
-      calculo: `${costeDia}€ x ${diasEstancia} ${strDiasNoches} x ${totalPersonas} personas`,
-      total: Math.round(estanciaTotal * 100) / 100,
+      calculo: `${d.costeDia}€ x ${r.diasEstancia} ${strDiasNoches} x ${r.totalPersonas} personas`,
+      total: c.estancia,
       id: "estanciaTotal",
     },
     {
       concepto: "Comida Total",
-      calculo: `${precioComida}€ x ${dias} días x ${totalPersonas} personas`,
-      total: Math.round(comidaTotal * 100) / 100,
+      calculo: `${d.precioComida}€ x ${d.dias} días x ${r.totalPersonas} personas`,
+      total: c.comida,
       id: "comidaTotal",
     },
     {
       concepto: "Transporte (Autobús + Furgoneta + Gasolina)",
-      calculo: `${autobus}€ + ${furgoneta}€ + ${gasolina}€`,
-      total: Math.round((autobus + furgoneta + gasolina) * 100) / 100,
+      calculo: `${d.autobus}€ + ${d.furgoneta}€ + ${d.gasolina}€`,
+      total: c.transporte,
       id: "transporteTotal",
     },
     {
       concepto: "Material",
-      calculo: `${material}€`,
-      total: Math.round(material * 100) / 100,
+      calculo: `${d.material}€`,
+      total: c.material,
       id: "materialTotal",
     },
     {
       concepto: "Margen Total",
-      calculo: `${margen}€ x ${ninos} niños`,
-      total: Math.round(margen * ninos * 100) / 100,
+      calculo: `${d.margen}€ x ${d.ninos} niños`,
+      total: c.margen,
       id: "margenTotal",
     },
   ];
@@ -156,14 +77,10 @@ function calculate() {
         <td style="text-align: right;" id="${item.id}">${item.total}€</td>
       </tr>`;
   });
-
-  // Fila final: coste total del campamento (suma de todos los conceptos)
-  const costeTotalCampamento =
-    Math.round(summary.reduce((sum, item) => sum + item.total, 0) * 100) / 100;
   html += `<tr>
       <td>Total del campamento</td>
       <td></td>
-      <td style="text-align: right;" id="costeTotalCampamento">${costeTotalCampamento}€</td>
+      <td style="text-align: right;" id="costeTotalCampamento">${r.costeTotal}€</td>
     </tr>`;
 
   document.getElementById("summaryBody").innerHTML = html;
